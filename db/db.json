@@ -1957,270 +1957,6 @@
       ]
     },
     {
-      "id": "mac-system-71",
-      "title": "Macintosh System 7.1",
-      "description": "Basic 20 MB Macintosh hard disk with System 7.1.",
-      "cores": [
-        "MacLC",
-        "MACPLUS",
-        "MACSE30",
-        "MACIICX",
-        "MACIICI"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/mister-mac-images/MiSTer_mac_7-1.hda.zip"
-          ],
-          "size": 9966067,
-          "sha1": "933b9457c1a3fd6c9ff977d7a0a5999b81f7de19",
-          "zip": true,
-          "files": [
-            {
-              "member": "MiSTer_mac_7-1.hda",
-              "name": "MiSTer_mac_7-1.hda",
-              "size": 21020672,
-              "slot": "disk0"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-apps1",
-      "title": "NeXTSTEP Apps disc 1",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps1.iso"
-          ],
-          "size": 671088640,
-          "sha1": "9234caa054ead3729aad526c0e150bb7186b1610",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Apps1.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-apps2",
-      "title": "NeXTSTEP Apps disc 2",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps2.iso"
-          ],
-          "size": 671088640,
-          "sha1": "9df6b3853d44680ad9e2dad0ae6960c0fad9f804",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Apps2.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-apps3",
-      "title": "NeXTSTEP Apps disc 3",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps3.iso"
-          ],
-          "size": 671088640,
-          "sha1": "bd3f571320a2394bdade23ba48f60e5b843b7c0b",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Apps3.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-apps4",
-      "title": "NeXTSTEP Apps disc 4",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps4.iso"
-          ],
-          "size": 671088640,
-          "sha1": "de758d7ed64780dae288239ccb180c648719ccb5",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Apps4.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-apps5",
-      "title": "NeXTSTEP Apps disc 5",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps5.iso"
-          ],
-          "size": 671088640,
-          "sha1": "9efce619c539a4941176a0df4b494f5d88fed73b",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Apps5.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-developer1",
-      "title": "NeXTSTEP Developer disc 1",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer1.iso"
-          ],
-          "size": 671088640,
-          "sha1": "6a18e1fed1249d484c193c2a6244c4d8d698e026",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Developer1.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-developer2",
-      "title": "NeXTSTEP Developer disc 2",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer2.iso"
-          ],
-          "size": 671088640,
-          "sha1": "56659ee2db5bc0aa0e811db2c8d6124b4b72de80",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Developer2.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-developer3",
-      "title": "NeXTSTEP Developer disc 3",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer3.iso"
-          ],
-          "size": 671088640,
-          "sha1": "b6c9c4cd357d1f3e7cf6be60b8c89d9154c96113",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Developer3.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "nextstep-extras",
-      "title": "NeXTSTEP Extras",
-      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
-      "cores": [
-        "NeXT",
-        "NeXT-Color"
-      ],
-      "downloads": [
-        {
-          "urls": [
-            "https://archive.org/download/nextstep-apps/NeXTSTEP-Extras.iso"
-          ],
-          "size": 671088640,
-          "sha1": "54f7d510251752e31181d8aab76df2039670c8f2",
-          "zip": false,
-          "files": [
-            {
-              "name": "NeXTSTEP-Extras.iso",
-              "size": 671088640,
-              "slot": "cdrom"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "sun2-sunos40",
       "title": "SunOS 4.0",
       "description": "SunOS 4.0 on a 1 GB disk.",
@@ -2527,6 +2263,270 @@
               "name": "sol8-ss20.img",
               "size": 3040870400,
               "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-system-71",
+      "title": "Macintosh System 7.1",
+      "description": "Basic 20 MB Macintosh hard disk with System 7.1.",
+      "cores": [
+        "MacLC",
+        "MACPLUS",
+        "MACSE30",
+        "MACIICX",
+        "MACIICI"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-mac-images/MiSTer_mac_7-1.hda.zip"
+          ],
+          "size": 9966067,
+          "sha1": "933b9457c1a3fd6c9ff977d7a0a5999b81f7de19",
+          "zip": true,
+          "files": [
+            {
+              "member": "MiSTer_mac_7-1.hda",
+              "name": "MiSTer_mac_7-1.hda",
+              "size": 21020672,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps1",
+      "title": "NeXTSTEP Apps disc 1",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps1.iso"
+          ],
+          "size": 671088640,
+          "sha1": "9234caa054ead3729aad526c0e150bb7186b1610",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps1.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps2",
+      "title": "NeXTSTEP Apps disc 2",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps2.iso"
+          ],
+          "size": 671088640,
+          "sha1": "9df6b3853d44680ad9e2dad0ae6960c0fad9f804",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps2.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps3",
+      "title": "NeXTSTEP Apps disc 3",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps3.iso"
+          ],
+          "size": 671088640,
+          "sha1": "bd3f571320a2394bdade23ba48f60e5b843b7c0b",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps3.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps4",
+      "title": "NeXTSTEP Apps disc 4",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps4.iso"
+          ],
+          "size": 671088640,
+          "sha1": "de758d7ed64780dae288239ccb180c648719ccb5",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps4.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps5",
+      "title": "NeXTSTEP Apps disc 5",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps5.iso"
+          ],
+          "size": 671088640,
+          "sha1": "9efce619c539a4941176a0df4b494f5d88fed73b",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps5.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-developer1",
+      "title": "NeXTSTEP Developer disc 1",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer1.iso"
+          ],
+          "size": 671088640,
+          "sha1": "6a18e1fed1249d484c193c2a6244c4d8d698e026",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Developer1.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-developer2",
+      "title": "NeXTSTEP Developer disc 2",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer2.iso"
+          ],
+          "size": 671088640,
+          "sha1": "56659ee2db5bc0aa0e811db2c8d6124b4b72de80",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Developer2.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-developer3",
+      "title": "NeXTSTEP Developer disc 3",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer3.iso"
+          ],
+          "size": 671088640,
+          "sha1": "b6c9c4cd357d1f3e7cf6be60b8c89d9154c96113",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Developer3.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-extras",
+      "title": "NeXTSTEP Extras",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Extras.iso"
+          ],
+          "size": 671088640,
+          "sha1": "54f7d510251752e31181d8aab76df2039670c8f2",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Extras.iso",
+              "size": 671088640,
+              "slot": "cdrom"
             }
           ]
         }

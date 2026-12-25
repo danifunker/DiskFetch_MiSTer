@@ -1,8 +1,8 @@
-id: nextstep-extras
-title: "NeXTSTEP Extras"
+id: nextstep-apps5
+title: "NeXTSTEP Apps disc 5"
 description: "CD-ROM of NeXTSTEP software from nextcomputers.org."
-cores: [NeXT, NeXT-Color]
+groups: [next-68k]
 item: nextstep-apps
 files:
-  - path: "NeXTSTEP-Extras.iso"
+  - path: "NeXTSTEP-Apps5.iso"
     slot: cdrom

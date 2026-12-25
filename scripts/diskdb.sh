@@ -19,4 +19,11 @@ if [ ! -f "$BIN" ]; then
     echo "$BIN is missing. Copy the whole Scripts folder from the DiskDB zip to your SD card."
     exit 1
 fi
-exec "$BIN" "$@"
+# The console's text is half the size of MiSTer's menu on a 1080p screen. Double it, then put it back.
+FONT="/tmp/diskdb_font"
+if [ $# -eq 0 ] && [ "$TERM" = "linux" ] && (( $(stty size 2>/dev/null | cut -d' ' -f1 || echo 0) >= 50 )); then
+    if setfont -O "$FONT" 2>/dev/null && setfont -d "$FONT" 2>/dev/null; then
+        trap 'setfont "$FONT" 2>/dev/null; rm -f "$FONT"' EXIT
+    fi
+fi
+"$BIN" "$@"

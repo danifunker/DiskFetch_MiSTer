@@ -76,6 +76,52 @@ fn survives_dropped_connections() {
     assert!(log.len() >= 3 && !log[1].starts_with("bytes=0-"), "resumed: {log:?}");
 }
 
+/// A 21 MB file: eleven pieces, more than there are connections.
+fn big(w: &World) -> (Vec<u8>, std::path::PathBuf) {
+    let data = noise(21_000_001, 3);
+    w.server.files.lock().unwrap().insert("big".into(), (data.clone(), Mood::Good));
+    (data, w.path("big.part"))
+}
+
+fn fetch(w: &World, data: &[u8], part: &std::path::Path, p: &Progress) -> anyhow::Result<()> {
+    http::download(&http::agent(), &[format!("{}/big", w.server.url)], data.len() as u64, &sha1(data), part, "big", p)
+}
+
+#[test]
+fn big_files_arrive_in_order_over_several_connections() {
+    for mood in [Mood::Good, Mood::Drops, Mood::Busy, Mood::IgnoresRanges] {
+        let w = world(&["fat"]);
+        let (data, part) = big(&w);
+        w.set_mood(mood);
+        let p = Progress::default();
+        fetch(&w, &data, &part, &p).unwrap();
+        assert!(fs::read(&part).unwrap() == data);
+        assert_eq!(p.snapshot().2, data.len() as u64, "progress counts each byte once");
+    }
+}
+
+#[test]
+fn stopping_a_big_file_leaves_a_usable_start() {
+    let w = world(&["fat"]);
+    let (data, part) = big(&w);
+    let p = Progress::default();
+    let r = std::thread::scope(|s| {
+        let job = s.spawn(|| fetch(&w, &data, &part, &p));
+        while p.snapshot().2 < 5_000_000 && !job.is_finished() {
+            std::thread::yield_now();
+        }
+        p.cancel();
+        job.join().unwrap()
+    });
+    let kept = fs::read(&part).unwrap();
+    assert!(data.starts_with(&kept));
+    if let Err(e) = r {
+        assert!(e.is::<Cancelled>(), "{e:#}");
+    }
+    fetch(&w, &data, &part, &Progress::default()).unwrap();
+    assert!(fs::read(&part).unwrap() == data);
+}
+
 #[test]
 fn copes_with_servers_that_ignore_ranges() {
     let w = world(&["fat"]);

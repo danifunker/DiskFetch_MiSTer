@@ -5,6 +5,7 @@ A menu for downloading hard disks, CD-ROMs, tapes and NVRAM files for MiSTer's c
 - Shows which cores have downloads
 - Puts files where the core looks, on the SD card or a USB drive
 - Checks free space before downloading, counting the zip and its contents together
+- Downloads over several connections, because archive.org limits the speed of each one
 - Shows download and extraction speed, and continues interrupted downloads
 - Never replaces a disk you have used, unless you choose **Reset to original**
 - **Download secondary copy** saves another copy under a name you choose, with its own NVRAM
@@ -43,6 +44,8 @@ Over ssh, `/media/fat/Scripts/diskdb.sh --help` lists commands that work without
        as: "NT4TSE_2GB.nvr"             # optional: save under another name
    ```
 
+   When several cores can use the same disk, name a group from `data/groups.yaml` in place of `cores`, for example `groups: [mac-68k]`. You can use both, for a group plus one more core. Put the file in a folder named after the group.
+
    List the main disk first. `notes:` shows a highlighted line in the menu, and `mirrors:` under a file lists full addresses of identical copies.
 3. Run `cargo run -p diskdb-build -- db` and commit `db/db.json` with your file. Sizes and checksums are filled in for you, and mistakes such as a wrong slot or an extension the core can't open are reported.
 
@@ -54,6 +57,7 @@ If the core has no file in `data/overlays/` yet, add one with the slots from its
 |---|---|
 | `data/cores.json` | Computer cores from the MiSTer wiki; refresh with `diskdb-build cores` |
 | `data/overlays/` | Each core's slots and default NVRAM |
+| `data/groups.yaml` | Cores that can use the same disks |
 | `data/packages/` | One file per download |
 | `db/db.json` | Built from the above; what the MiSTer reads |
 | `crates/diskdb-core` | Download, extraction, storage and install logic |

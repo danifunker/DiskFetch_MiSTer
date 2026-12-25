@@ -38,7 +38,12 @@ struct PackageSrc {
     #[serde(default)]
     description: String,
     notes: Option<String>,
+    /// Core folders, for disks that suit only some cores.
+    #[serde(default)]
     cores: Vec<String>,
+    /// Names from data/groups.yaml, for disks that suit every core in a group.
+    #[serde(default)]
+    groups: Vec<String>,
     /// archive.org item.
     item: String,
     files: Vec<FileSrc>,
@@ -120,6 +125,24 @@ fn yaml_files(dir: &Path) -> Result<Vec<PathBuf>> {
 
 fn load<T: serde::de::DeserializeOwned>(p: &Path) -> Result<T> {
     serde_yaml_ng::from_str(&std::fs::read_to_string(p)?).with_context(|| p.display().to_string())
+}
+
+type Groups = BTreeMap<String, Vec<String>>;
+
+/// The cores a package names, directly and through its groups, without repeats.
+fn resolve_cores(src: &PackageSrc, groups: &Groups) -> Result<Vec<String>> {
+    let mut out: Vec<String> = Vec::new();
+    for g in &src.groups {
+        let members = groups.get(g).with_context(|| {
+            format!("{}: no group {g} in data/groups.yaml. There are: {}", src.id, groups.keys().cloned().collect::<Vec<_>>().join(", "))
+        })?;
+        out.extend(members.iter().filter(|m| !out.contains(m)).cloned().collect::<Vec<_>>());
+    }
+    for c in &src.cores {
+        ensure!(!out.contains(c), "{}: {c} is already in one of its groups", src.id);
+        out.push(c.clone());
+    }
+    Ok(out)
 }
 
 type ItemFiles = HashMap<String, (u64, String)>;
@@ -316,7 +339,16 @@ fn db(root: &Path) -> Result<()> {
         }
     }
 
-    let sources: Vec<PackageSrc> = yaml_files(&root.join("data/packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
+    let groups: Groups = load(&root.join("data/groups.yaml"))?;
+    for (g, members) in &groups {
+        for m in members {
+            ensure!(cores.iter().any(|c| &c.folder == m && !c.slots.is_empty()), "Group {g}: {m} has no file in data/overlays");
+        }
+    }
+    let mut sources: Vec<PackageSrc> = yaml_files(&root.join("data/packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
+    for s in &mut sources {
+        s.cores = resolve_cores(s, &groups)?;
+    }
     let mut items = HashMap::new();
     for s in &sources {
         if !items.contains_key(&s.item) {
@@ -359,6 +391,17 @@ mod tests {
         assert_eq!(c.len(), 2);
         assert_eq!((c[0].name.as_str(), c[0].repo.as_str()), ("A (x)", "https://github.com/o/A_MiSTer"));
         assert_eq!(c[1].folder, "TK2000");
+    }
+    #[test]
+    fn groups_expand_and_mistakes_are_named() {
+        let groups: Groups = serde_yaml_ng::from_str("mac: [A, B]\nmono: [B, C]").unwrap();
+        let get = |cores: &str| {
+            let src = serde_yaml_ng::from_str(&format!("{{id: x, title: t, item: i, files: [], {cores}}}")).unwrap();
+            resolve_cores(&src, &groups).map_err(|e| e.to_string())
+        };
+        assert_eq!(get("groups: [mac, mono], cores: [D]").unwrap(), ["A", "B", "C", "D"]);
+        assert!(get("groups: [mca]").unwrap_err().contains("There are: mac, mono"));
+        assert!(get("groups: [mac], cores: [A]").unwrap_err().contains("already"));
     }
     #[test]
     fn escapes_urls() {

@@ -6,6 +6,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Cursor, Write};
 use std::net::TcpListener;
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 use std::sync::{Arc, Mutex};
 
 #[derive(Clone, Copy, PartialEq)]
@@ -14,6 +15,8 @@ pub enum Mood {
     /// Closes the connection part-way through each of the first few answers.
     Drops,
     IgnoresRanges,
+    /// Turns away the first few requests, as a busy archive.org does.
+    Busy,
 }
 
 type Files = Arc<Mutex<HashMap<String, (Vec<u8>, Mood)>>>;
@@ -32,8 +35,10 @@ pub fn serve() -> Server {
     let log: Arc<Mutex<Vec<String>>> = Default::default();
     let (f, g) = (files.clone(), log.clone());
     std::thread::spawn(move || {
-        let mut drops = 0;
+        let drops = Arc::new(AtomicUsize::new(0));
         for s in l.incoming().flatten() {
+            let (f, g, drops) = (f.clone(), g.clone(), drops.clone());
+            std::thread::spawn(move || {
             let mut r = BufReader::new(s);
             let mut line = String::new();
             r.read_line(&mut line).unwrap();
@@ -52,8 +57,12 @@ pub fn serve() -> Server {
             let mut s = r.into_inner();
             let Some((data, mood)) = f.lock().unwrap().get(&path).cloned() else {
                 let _ = s.write_all(b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-                continue;
+                return;
             };
+            if mood == Mood::Busy && drops.fetch_add(1, SeqCst) < 4 {
+                let _ = s.write_all(b"HTTP/1.1 503 Slow Down\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                return;
+            }
             let span = range.strip_prefix("bytes=").and_then(|x| x.split_once('-'));
             let (head, body) = match span {
                 Some((a, b)) if mood != Mood::IgnoresRanges => {
@@ -64,11 +73,11 @@ pub fn serve() -> Server {
             };
             let _ = write!(s, "HTTP/1.1 {head}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
             let mut send = body.len();
-            if mood == Mood::Drops && drops < 2 {
-                drops += 1;
+            if mood == Mood::Drops && drops.fetch_add(1, SeqCst) < 2 {
                 send /= 2;
             }
             let _ = s.write_all(&body[..send]);
+            });
         }
     });
     Server { url, files, log }

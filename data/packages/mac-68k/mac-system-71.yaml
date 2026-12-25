@@ -1,7 +1,7 @@
 id: mac-system-71
 title: "Macintosh System 7.1"
 description: "Basic 20 MB Macintosh hard disk with System 7.1."
-cores: [MacLC, MACPLUS, MACSE30, MACIICX, MACIICI]
+groups: [mac-68k]
 item: mister-mac-images
 files:
   - path: "MiSTer_mac_7-1.hda.zip"
