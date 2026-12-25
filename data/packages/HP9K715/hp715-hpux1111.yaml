@@ -1,0 +1,13 @@
+id: hp715-hpux1111
+title: "HP-UX 11.11"
+description: "HP-UX 11i v1 with its EEPROM file."
+cores: [HP9K715]
+item: hp9k715-mister-images
+files:
+  - path: "715-hpux11_11_v1_20261018.zip"
+    extract:
+      - member: "hpux1111.img"
+        slot: disk0
+      - member: "hpux1111_hp715.eep"
+        slot: nvram
+        as: "hpux1111.eep"

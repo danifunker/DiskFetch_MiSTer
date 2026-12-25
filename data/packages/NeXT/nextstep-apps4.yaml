@@ -1,0 +1,8 @@
+id: nextstep-apps4
+title: "NeXTSTEP Apps disc 4"
+description: "CD-ROM of NeXTSTEP software from nextcomputers.org."
+cores: [NeXT, NeXT-Color]
+item: nextstep-apps
+files:
+  - path: "NeXTSTEP-Apps4.iso"
+    slot: cdrom

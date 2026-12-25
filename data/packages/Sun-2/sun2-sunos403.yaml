@@ -1,0 +1,10 @@
+id: sun2-sunos403
+title: "SunOS 4.0.3"
+description: "SunOS 4.0.3 on a 1 GB disk."
+cores: [Sun-2]
+item: MiSTer_Sun
+files:
+  - path: "Sun/Sun-2/Sun-2-1g-SunOS_403.img.zip"
+    extract:
+      - member: "Sun-2-1g-SunOS_403.img"
+        slot: disk0

@@ -1,0 +1,9 @@
+folder: MACPLUS
+core_name: MACPLUS
+slots:
+  disk0: { index: 0, kind: hdd, ext: [img, vhd, hda], remembered: true }
+  disk1: { index: 1, kind: hdd, ext: [img, vhd, hda], remembered: true }
+  cdrom: { index: 4, kind: cdrom, ext: [iso, toast, cue, bin, chd], remembered: true }
+  floppy0: { index: 2, kind: floppy, ext: [dsk, img, dc42, moof], remembered: false }
+  floppy1: { index: 3, kind: floppy, ext: [dsk, img, dc42, moof], remembered: false }
+  nvram: { index: 6, kind: nvram, ext: [nvr], remembered: true }

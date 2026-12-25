@@ -1,0 +1,9 @@
+folder: NeXT
+core_name: NeXT
+slots:
+  disk0: { index: 0, kind: hdd, ext: [vhd, img], remembered: true }
+  disk1: { index: 1, kind: hdd, ext: [vhd, img], remembered: true }
+  cdrom: { index: 3, kind: cdrom, ext: [iso, cue, bin, chd], remembered: false }
+  floppy0: { index: 4, kind: floppy, ext: [img, ima, flp, vfd, fd], remembered: false }
+  mo0: { index: 5, kind: mo, ext: [img, mo, od], remembered: false }
+  nvram: { index: 6, kind: nvram, ext: [nvr, bin, ram], remembered: true }

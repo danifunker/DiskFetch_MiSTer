@@ -1,0 +1,13 @@
+id: alpha-nt4
+title: "Windows NT 4.0 (Alpha)"
+description: "Windows NT 4.0 for Alpha with its NVRAM file."
+cores: [DecAlphaStation200]
+item: mister-decalpha
+files:
+  - path: "Windows/AlphaNT4_2GB.zip"
+    extract:
+      - member: "NT4_2GB.img"
+        slot: disk0
+  - path: "Windows/nt4wksnv.nvr"
+    slot: nvram
+    as: "NT4_2GB.nvr"

@@ -1,0 +1,30 @@
+name: Refresh core list
+# Reads the MiSTer wiki weekly and opens a pull request if the computer cores changed.
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo run --locked -p diskdb-build -- cores
+      - run: cargo run --locked -p diskdb-build -- db
+      - name: Open a pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c refresh-cores
+          git commit -am "Refresh the core list and database"
+          git push -f origin refresh-cores
+          gh pr view refresh-cores --json state --jq .state 2>/dev/null | grep -q OPEN ||
+            gh pr create --title "Refresh the core list and database" --body "The MiSTer wiki or an archive.org item changed." --head refresh-cores

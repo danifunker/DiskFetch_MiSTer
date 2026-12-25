@@ -1,0 +1,2536 @@
+{
+  "v": 1,
+  "cores": [
+    {
+      "folder": "3B1",
+      "name": "3B1 (Unix PC)",
+      "repo": "https://github.com/MiSTer-devel/3B1"
+    },
+    {
+      "folder": "ARCHIE",
+      "name": "Acorn Archimedes",
+      "repo": "https://github.com/MiSTer-devel/Archie_MiSTer"
+    },
+    {
+      "folder": "AcornAtom",
+      "name": "Acorn Atom",
+      "repo": "https://github.com/MiSTer-devel/AcornAtom_MiSTer"
+    },
+    {
+      "folder": "AcornElectron",
+      "name": "Acorn Electron",
+      "repo": "https://github.com/MiSTer-devel/AcornElectron_MiSTer"
+    },
+    {
+      "folder": "AliceMC10",
+      "name": "Alice MC10",
+      "repo": "https://github.com/MiSTer-devel/AliceMC10_MiSTer"
+    },
+    {
+      "folder": "Altair8800",
+      "name": "Altair 8800",
+      "repo": "https://github.com/MiSTer-devel/Altair8800_Mister"
+    },
+    {
+      "folder": "Amstrad",
+      "name": "Amstrad CPC 6128",
+      "repo": "https://github.com/MiSTer-devel/Amstrad_MiSTer"
+    },
+    {
+      "folder": "Amstrad PCW",
+      "name": "Amstrad PCW",
+      "repo": "https://github.com/MiSTer-devel/Amstrad-PCW_MiSTer"
+    },
+    {
+      "folder": "AO486",
+      "name": "ao486 (PC 486)",
+      "repo": "https://github.com/MiSTer-devel/ao486_MiSTer"
+    },
+    {
+      "folder": "APOGEE",
+      "name": "Apogee",
+      "repo": "https://github.com/MiSTer-devel/Apogee_MiSTer"
+    },
+    {
+      "folder": "APPLE-I",
+      "name": "Apple I",
+      "repo": "https://github.com/MiSTer-devel/Apple-I_MiSTer"
+    },
+    {
+      "folder": "Apple-II",
+      "name": "Apple II+/IIe",
+      "repo": "https://github.com/MiSTer-devel/Apple-II_MiSTer"
+    },
+    {
+      "folder": "Apple-IIgs",
+      "name": "Apple IIgs",
+      "repo": "https://github.com/MiSTer-devel/Apple-IIgs_MiSTer"
+    },
+    {
+      "folder": "Apple-III",
+      "name": "Apple III",
+      "repo": "https://github.com/MiSTer-devel/Apple-III_MiSTer"
+    },
+    {
+      "folder": "Apple-Lisa",
+      "name": "Apple Lisa",
+      "repo": "https://github.com/MiSTer-devel/Apple-Lisa_MiSTer"
+    },
+    {
+      "folder": "MACIICI",
+      "name": "Apple Macintosh IIci",
+      "repo": "https://github.com/MiSTer-devel/MacSE30_MiSTer",
+      "core_name": "MACIICI",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 2,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 3,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 0,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 5,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      },
+      "default_nvram": {
+        "urls": [
+          "https://raw.githubusercontent.com/MiSTer-devel/MacSE30_MiSTer/master/releases/MacIIci.nvr"
+        ],
+        "size": 512,
+        "sha1": "5c3eb80066420002bc3dcc7ca4ab6efad7ed4ae5",
+        "zip": false,
+        "files": [
+          {
+            "name": "MacIIci.nvr",
+            "size": 512,
+            "slot": "nvram"
+          }
+        ]
+      }
+    },
+    {
+      "folder": "MACIICX",
+      "name": "Apple Macintosh IIcx",
+      "repo": "https://github.com/MiSTer-devel/MacSE30_MiSTer",
+      "core_name": "MACIICX",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 2,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 3,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 0,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "floppy1": {
+          "index": 1,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 5,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      },
+      "default_nvram": {
+        "urls": [
+          "https://raw.githubusercontent.com/MiSTer-devel/MacSE30_MiSTer/master/releases/MacIIcx.nvr"
+        ],
+        "size": 512,
+        "sha1": "5c3eb80066420002bc3dcc7ca4ab6efad7ed4ae5",
+        "zip": false,
+        "files": [
+          {
+            "name": "MacIIcx.nvr",
+            "size": 512,
+            "slot": "nvram"
+          }
+        ]
+      }
+    },
+    {
+      "folder": "MACPLUS",
+      "name": "Apple Macintosh Plus",
+      "repo": "https://github.com/MiSTer-devel/MacPlus_MiSTer",
+      "core_name": "MACPLUS",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast",
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 2,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "floppy1": {
+          "index": 3,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 6,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "MacLC",
+      "name": "Apple Macintosh LC",
+      "repo": "https://github.com/MiSTer-devel/MacLC_MiSTer",
+      "core_name": "MACLC",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast",
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 6,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 2,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "MACSE30",
+      "name": "Apple Macintosh SE/30",
+      "repo": "https://github.com/MiSTer-devel/MacSE30_MiSTer",
+      "core_name": "MACSE30",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 2,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 3,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd",
+            "hda"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 0,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "floppy1": {
+          "index": 1,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "dc42",
+            "moof"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 5,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      },
+      "default_nvram": {
+        "urls": [
+          "https://raw.githubusercontent.com/MiSTer-devel/MacSE30_MiSTer/master/releases/MacSE30.nvr"
+        ],
+        "size": 512,
+        "sha1": "5c3eb80066420002bc3dcc7ca4ab6efad7ed4ae5",
+        "zip": false,
+        "files": [
+          {
+            "name": "MacSE30.nvr",
+            "size": 512,
+            "slot": "nvram"
+          }
+        ]
+      }
+    },
+    {
+      "folder": "MacQuadra800",
+      "name": "Apple Macintosh Quadra 800",
+      "repo": "https://github.com/MiSTer-devel/MacQuadra800_MiSTer",
+      "core_name": "MacQuadra800",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast",
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "nvram": {
+          "index": 2,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "MacPPC7300",
+      "name": "Apple Power Macintosh 7300",
+      "repo": "https://github.com/MiSTer-devel/MacPPC7300_MiSTer",
+      "core_name": "MacPPC7300",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "toast",
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 6,
+          "kind": "floppy",
+          "ext": [
+            "dsk",
+            "img",
+            "ima"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 2,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "ATARI800",
+      "name": "Atari 800XL",
+      "repo": "https://github.com/MiSTer-devel/Atari800_MiSTer"
+    },
+    {
+      "folder": "AtariST",
+      "name": "Atari ST/STe",
+      "repo": "https://github.com/MiSTer-devel/AtariST_MiSTer"
+    },
+    {
+      "folder": "RX78",
+      "name": "Bandai RX-78",
+      "repo": "https://github.com/MiSTer-devel/RX-78_MiSTer"
+    },
+    {
+      "folder": "BBCMicro",
+      "name": "BBC Micro B, Master",
+      "repo": "https://github.com/MiSTer-devel/BBCMicro_MiSTer"
+    },
+    {
+      "folder": "Lynx48",
+      "name": "Camputers Lynx 48k, 96k",
+      "repo": "https://github.com/MiSTer-devel/Lynx48_MiSTer"
+    },
+    {
+      "folder": "Casio_PV-2000",
+      "name": "Casio PV-2000",
+      "repo": "https://github.com/MiSTer-devel/Casio_PV-2000_MiSTer"
+    },
+    {
+      "folder": "Adam",
+      "name": "Coleco Adam",
+      "repo": "https://github.com/MiSTer-devel/ColecoAdam_MiSTer"
+    },
+    {
+      "folder": "CoCo2",
+      "name": "Color Computer 2, Dragon 32",
+      "repo": "https://github.com/MiSTer-devel/CoCo2_MiSTer"
+    },
+    {
+      "folder": "COCO3",
+      "name": "Color Computer 3",
+      "repo": "https://github.com/MiSTer-devel/CoCo3_MiSTer"
+    },
+    {
+      "folder": "eg2000",
+      "name": "Colour Genie EG2000",
+      "repo": "https://github.com/MiSTer-devel/EG2000_MiSTer"
+    },
+    {
+      "folder": "C16",
+      "name": "Commodore 16, Plus/4",
+      "repo": "https://github.com/MiSTer-devel/C16_MiSTer"
+    },
+    {
+      "folder": "C64",
+      "name": "Commodore 64, Ultimax",
+      "repo": "https://github.com/MiSTer-devel/C64_MiSTer"
+    },
+    {
+      "folder": "C128",
+      "name": "Commodore 128",
+      "repo": "https://github.com/MiSTer-devel/C128_MiSTer"
+    },
+    {
+      "folder": "Amiga",
+      "name": "Commodore Amiga",
+      "repo": "https://github.com/MiSTer-devel/Minimig-AGA_MiSTer"
+    },
+    {
+      "folder": "CBM-II",
+      "name": "Commodore CBM-II",
+      "repo": "https://github.com/MiSTer-devel/CBM-II_MiSTer"
+    },
+    {
+      "folder": "PET2001",
+      "name": "Commodore PET",
+      "repo": "https://github.com/MiSTer-devel/PET2001_MiSTer"
+    },
+    {
+      "folder": "VIC20",
+      "name": "Commodore VIC-20",
+      "repo": "https://github.com/MiSTer-devel/VIC20_MiSTer"
+    },
+    {
+      "folder": "UK101",
+      "name": "Compukit UK101",
+      "repo": "https://github.com/MiSTer-devel/UK101_MiSTer"
+    },
+    {
+      "folder": "COSMAC-VIP",
+      "name": "COSMAC VIP",
+      "repo": "https://github.com/MiSTer-devel/COSMAC-VIP_MiSTer"
+    },
+    {
+      "folder": "Cray-XMP",
+      "name": "Cray XMP",
+      "repo": "https://github.com/MiSTer-devel/Cray-XMP_MiSTer"
+    },
+    {
+      "folder": "PDP1",
+      "name": "DEC PDP-1",
+      "repo": "https://github.com/MiSTer-devel/PDP1_MiSTer"
+    },
+    {
+      "folder": "DecAlphaStation200",
+      "name": "DEC AlphaStation 200",
+      "repo": "https://github.com/MiSTer-devel/DECAlphaStation200_MiSTer",
+      "core_name": "DECAlphaStation200",
+      "slots": {
+        "cdrom": {
+          "index": 2,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "cue",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 3,
+          "kind": "floppy",
+          "ext": [
+            "img",
+            "vfd"
+          ],
+          "remembered": true
+        },
+        "nvram": {
+          "index": 4,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      },
+      "default_nvram": {
+        "urls": [
+          "https://raw.githubusercontent.com/MiSTer-devel/DECAlphaStation200_MiSTer/master/releases/AS200.nvr"
+        ],
+        "size": 8704,
+        "sha1": "b365231d624a6642413f240078720dcd8f630b32",
+        "zip": false,
+        "files": [
+          {
+            "name": "AS200.nvr",
+            "size": 8704,
+            "slot": "nvram"
+          }
+        ]
+      }
+    },
+    {
+      "folder": "EDSAC",
+      "name": "EDSAC",
+      "repo": "https://github.com/MiSTer-devel/EDSAC_MiSTer"
+    },
+    {
+      "folder": "Enterprise",
+      "name": "Elan Enterprise",
+      "repo": "https://github.com/MiSTer-devel/Enterprise_MiSTer"
+    },
+    {
+      "folder": "BK0011M",
+      "name": "Electronika BK0011M",
+      "repo": "https://github.com/MiSTer-devel/BK0011M_MiSTer"
+    },
+    {
+      "folder": "EXL100",
+      "name": "Exelvision EXL 100",
+      "repo": "https://github.com/MiSTer-devel/EXL100_MiSTer"
+    },
+    {
+      "folder": "FM-7",
+      "name": "FM-7/FM-77AV",
+      "repo": "https://github.com/MiSTer-devel/FM-7_MiSTer"
+    },
+    {
+      "folder": "Galaksija",
+      "name": "Galaksija",
+      "repo": "https://github.com/MiSTer-devel/Galaksija_MiSTer"
+    },
+    {
+      "folder": "BasicMasterJr",
+      "name": "Hitachi Basic Master Jr",
+      "repo": "https://github.com/MiSTer-devel/BasicMasterJr_MiSTer"
+    },
+    {
+      "folder": "BasicMasterL3",
+      "name": "Hitachi Basic Master Advanced",
+      "repo": "https://github.com/MiSTer-devel/BasicMasterL3_MiSTer"
+    },
+    {
+      "folder": "Homelab",
+      "name": "Homelab KIT",
+      "repo": "https://github.com/MiSTer-devel/Homelab-MiSTer"
+    },
+    {
+      "folder": "HP9K385",
+      "name": "HP 9000 Model 300 Series 385",
+      "repo": "https://github.com/MiSTer-devel/HP9K385_MiSTer",
+      "core_name": "HP9K385",
+      "slots": {
+        "cdrom": {
+          "index": 2,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "cue",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "hdv",
+            "raw"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "hdv",
+            "raw"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "HP9K715",
+      "name": "HP 9000 Model 700 Series 715",
+      "repo": "https://github.com/MiSTer-devel/HP9K715_MiSTer",
+      "core_name": "HP9K715",
+      "slots": {
+        "cdrom": {
+          "index": 3,
+          "kind": "cdrom",
+          "ext": [
+            "iso"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "img"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 2,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "img"
+          ],
+          "remembered": true
+        },
+        "nvram": {
+          "index": 1,
+          "kind": "nvram",
+          "ext": [
+            "eep"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "PCXT",
+      "name": "IBM PC/XT",
+      "repo": "https://github.com/MiSTer-devel/PCXT_MiSTer"
+    },
+    {
+      "folder": "PCXT-EGA",
+      "name": "IBM PC/XT EGA",
+      "repo": "https://github.com/MiSTer-devel/PCXT-EGA_MiSTer"
+    },
+    {
+      "folder": "PCAT-286",
+      "name": "IBM PC/AT 286",
+      "repo": "https://github.com/MiSTer-devel/PCAT-286_MiSTer"
+    },
+    {
+      "folder": "IBMRS6K7248",
+      "name": "IBM RS/6000 7248 42p",
+      "repo": "https://github.com/MiSTer-devel/IBMRS6K7248_MiSTer",
+      "core_name": "IBMRS6K7248",
+      "slots": {
+        "cdrom": {
+          "index": 2,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "bin",
+            "cue",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "hda",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 4,
+          "kind": "floppy",
+          "ext": [
+            "img",
+            "ima",
+            "vfd"
+          ],
+          "remembered": true
+        },
+        "nvram": {
+          "index": 3,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      },
+      "default_nvram": {
+        "urls": [
+          "https://raw.githubusercontent.com/MiSTer-devel/IBMRS6K7248_MiSTer/master/releases/IBMRS6K7248_default.nvr"
+        ],
+        "size": 4608,
+        "sha1": "e8901e0d7338de86a0f738effbcd51ef3588b50a",
+        "zip": false,
+        "files": [
+          {
+            "name": "IBMRS6K7248_default.nvr",
+            "size": 4608,
+            "slot": "nvram"
+          }
+        ]
+      }
+    },
+    {
+      "folder": "Interact",
+      "name": "Interact Home Computer",
+      "repo": "https://github.com/MiSTer-devel/Interact_MiSTer"
+    },
+    {
+      "folder": "IQ151",
+      "name": "IQ 151",
+      "repo": "https://github.com/MiSTer-devel/IQ151_MiSTer"
+    },
+    {
+      "folder": "Jupiter",
+      "name": "Jupiter Ace",
+      "repo": "https://github.com/MiSTer-devel/Jupiter_MiSTer"
+    },
+    {
+      "folder": "AQUARIUS",
+      "name": "Mattel Aquarius",
+      "repo": "https://github.com/MiSTer-devel/Aquarius_MISTer"
+    },
+    {
+      "folder": "MTX512",
+      "name": "Memotech MTX512",
+      "repo": "https://github.com/MiSTer-devel/Memotech_MiSTer"
+    },
+    {
+      "folder": "MSX",
+      "name": "MSX",
+      "repo": "https://github.com/MiSTer-devel/MSX_MiSTer"
+    },
+    {
+      "folder": "MultiComp",
+      "name": "MultiComp",
+      "repo": "https://github.com/MiSTer-devel/MultiComp_MiSTer"
+    },
+    {
+      "folder": "JR100",
+      "name": "National JR-100",
+      "repo": "https://github.com/MiSTer-devel/JR100_MiSTer"
+    },
+    {
+      "folder": "PC6001",
+      "name": "NEC PC-6001",
+      "repo": "https://github.com/MiSTer-devel/PC-6001_MiSTer"
+    },
+    {
+      "folder": "PC8001",
+      "name": "NEC PC-8001",
+      "repo": "https://github.com/MiSTer-devel/PC-8001_MiSTer"
+    },
+    {
+      "folder": "PC8801",
+      "name": "NEC PC-8801",
+      "repo": "https://github.com/MiSTer-devel/PC88_MiSTer"
+    },
+    {
+      "folder": "NeXT",
+      "name": "NeXT",
+      "repo": "https://github.com/MiSTer-devel/NeXT_MiSTer",
+      "core_name": "NeXT",
+      "slots": {
+        "cdrom": {
+          "index": 3,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "remembered": false
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "vhd",
+            "img"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "vhd",
+            "img"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 4,
+          "kind": "floppy",
+          "ext": [
+            "img",
+            "ima",
+            "flp",
+            "vfd",
+            "fd"
+          ],
+          "remembered": false
+        },
+        "mo0": {
+          "index": 5,
+          "kind": "mo",
+          "ext": [
+            "img",
+            "mo",
+            "od"
+          ],
+          "remembered": false
+        },
+        "nvram": {
+          "index": 6,
+          "kind": "nvram",
+          "ext": [
+            "nvr",
+            "bin",
+            "ram"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "NeXT-Color",
+      "name": "NeXT-Color",
+      "repo": "https://github.com/MiSTer-devel/NeXT-Color_MiSTer",
+      "core_name": "NeXT-Color",
+      "slots": {
+        "cdrom": {
+          "index": 3,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "cue",
+            "bin",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "vhd",
+            "img"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "hda",
+            "vhd",
+            "img"
+          ],
+          "remembered": true
+        },
+        "floppy0": {
+          "index": 4,
+          "kind": "floppy",
+          "ext": [
+            "img",
+            "ima",
+            "flp",
+            "vfd",
+            "fd"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "PMD85",
+      "name": "PMD 85",
+      "repo": "https://github.com/MiSTer-devel/PMD85_MiSTer"
+    },
+    {
+      "folder": "Ondra_SPO186",
+      "name": "Ondra SPO 186",
+      "repo": "https://github.com/MiSTer-devel/OndraSPO186_MiSTer"
+    },
+    {
+      "folder": "ORAO",
+      "name": "Orao",
+      "repo": "https://github.com/MiSTer-devel/Orao_MiSTer"
+    },
+    {
+      "folder": "Oric",
+      "name": "Oric-1, Oric Atmos",
+      "repo": "https://github.com/MiSTer-devel/Oric_MiSTer"
+    },
+    {
+      "folder": "Osborne",
+      "name": "Osborne 1",
+      "repo": "https://github.com/MiSTer-devel/Osborne_MiSTer"
+    },
+    {
+      "folder": "P2000T",
+      "name": "Philips P2000T",
+      "repo": "https://github.com/MiSTer-devel/P2000T_MiSTer"
+    },
+    {
+      "folder": "VG5000",
+      "name": "Philips VG5000µ",
+      "repo": "https://github.com/MiSTer-devel/VG5000_MiSTer"
+    },
+    {
+      "folder": "SAMCOUPE",
+      "name": "SAM Coupé",
+      "repo": "https://github.com/MiSTer-devel/SAM-Coupe_MiSTer"
+    },
+    {
+      "folder": "SC3000",
+      "name": "Sega SC-3000 / SG-1000",
+      "repo": "https://github.com/MiSTer-devel/SC3000_MiSTer"
+    },
+    {
+      "folder": "SharpMZ",
+      "name": "Sharp MZ",
+      "repo": "https://github.com/MiSTer-devel/SharpMZ_MiSTer"
+    },
+    {
+      "folder": "SharpMZ2500",
+      "name": "Sharp MZ 2500",
+      "repo": "https://github.com/MiSTer-devel/SharpMZ2500_MiSTer"
+    },
+    {
+      "folder": "SharpX1",
+      "name": "Sharp X1",
+      "repo": "https://github.com/MiSTer-devel/SharpX1_Mister"
+    },
+    {
+      "folder": "X68000",
+      "name": "Sharp X68000",
+      "repo": "https://github.com/MiSTer-devel/X68000_MiSTer"
+    },
+    {
+      "folder": "SGIIndy",
+      "name": "SGI Indy",
+      "repo": "https://github.com/MiSTer-devel/SGIIndy_MiSTer"
+    },
+    {
+      "folder": "QL",
+      "name": "Sinclair QL",
+      "repo": "https://github.com/MiSTer-devel/QL_MiSTer"
+    },
+    {
+      "folder": "SonySMC777",
+      "name": "Sony SMC-777",
+      "repo": "https://github.com/MiSTer-devel/SonySMC777_MiSTer"
+    },
+    {
+      "folder": "Sord M5",
+      "name": "Sord M5",
+      "repo": "https://github.com/MiSTer-devel/SordM5_MiSTer"
+    },
+    {
+      "folder": "Neon",
+      "name": "Soyuz-Neon PK-11/16",
+      "repo": "https://github.com/MiSTer-devel/Neon_MiSTer"
+    },
+    {
+      "folder": "SPMX",
+      "name": "Specialist/MX",
+      "repo": "https://github.com/MiSTer-devel/Specialist_MiSTer"
+    },
+    {
+      "folder": "SVI328",
+      "name": "Spectravideo SV-328",
+      "repo": "https://github.com/MiSTer-devel/SVI328_MiSTer"
+    },
+    {
+      "folder": "Sun-2",
+      "name": "Sun-2",
+      "repo": "https://github.com/MiSTer-devel/Sun-2_MiSTer",
+      "core_name": "Sun-2",
+      "slots": {
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "tape0": {
+          "index": 1,
+          "kind": "tape",
+          "ext": [
+            "qic"
+          ],
+          "remembered": false
+        }
+      }
+    },
+    {
+      "folder": "Sun-3",
+      "name": "Sun-3",
+      "repo": "https://github.com/MiSTer-devel/Sun-3_MiSTer",
+      "core_name": "Sun-3",
+      "slots": {
+        "cdrom": {
+          "index": 4,
+          "kind": "cdrom",
+          "ext": [
+            "iso"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "img",
+            "vhd"
+          ],
+          "remembered": true
+        },
+        "nvram": {
+          "index": 3,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        },
+        "tape0": {
+          "index": 2,
+          "kind": "tape",
+          "ext": [
+            "qic"
+          ],
+          "remembered": false
+        }
+      }
+    },
+    {
+      "folder": "SunSparcStation",
+      "name": "SunSparcStation20",
+      "repo": "https://github.com/MiSTer-devel/SunSparcStation20_MiSTer",
+      "core_name": "SunSparcStation",
+      "slots": {
+        "cdrom": {
+          "index": 2,
+          "kind": "cdrom",
+          "ext": [
+            "iso",
+            "cue",
+            "chd"
+          ],
+          "remembered": true
+        },
+        "disk0": {
+          "index": 0,
+          "kind": "hdd",
+          "ext": [
+            "vhd",
+            "img",
+            "hda",
+            "raw"
+          ],
+          "remembered": true
+        },
+        "disk1": {
+          "index": 1,
+          "kind": "hdd",
+          "ext": [
+            "vhd",
+            "img",
+            "hda",
+            "raw"
+          ],
+          "remembered": true
+        },
+        "nvram": {
+          "index": 3,
+          "kind": "nvram",
+          "ext": [
+            "nvr"
+          ],
+          "remembered": true
+        }
+      }
+    },
+    {
+      "folder": "XL1200",
+      "name": "Symbolics XL1200",
+      "repo": "https://github.com/MiSTer-devel/Symbolics-XL1200_MiSTer"
+    },
+    {
+      "folder": "Tandy1000",
+      "name": "Tandy 1000",
+      "repo": "https://github.com/MiSTer-devel/Tandy1000_MiSTer"
+    },
+    {
+      "folder": "PCjr",
+      "name": "PCjr",
+      "repo": "https://github.com/MiSTer-devel/PCjr_MiSTer"
+    },
+    {
+      "folder": "TatungEinstein",
+      "name": "Tatung Einstein TC-01",
+      "repo": "https://github.com/MiSTer-devel/TatungEinstein_MiSTer"
+    },
+    {
+      "folder": "TI-99_4A",
+      "name": "TI-99/4A",
+      "repo": "https://github.com/MiSTer-devel/TI-99_4A_MiSTer"
+    },
+    {
+      "folder": "TK2000",
+      "name": "TK2000",
+      "repo": "https://github.com/MiSTer-devel/TK2000_MiSTer"
+    },
+    {
+      "folder": "TomyTutor",
+      "name": "Tomy Tutor",
+      "repo": "https://github.com/MiSTer-devel/TomyTutor_MiSTer"
+    },
+    {
+      "folder": "Pasopia7",
+      "name": "Toshiba Pasopia 7",
+      "repo": "https://github.com/MiSTer-devel/Pasopia7_MiSTer"
+    },
+    {
+      "folder": "TRS-80",
+      "name": "TRS-80 Model 1",
+      "repo": "https://github.com/MiSTer-devel/TRS-80_MiSTer"
+    },
+    {
+      "folder": "TSConf",
+      "name": "TSConf",
+      "repo": "https://github.com/MiSTer-devel/TSConf_MiSTer"
+    },
+    {
+      "folder": "UKNC",
+      "name": "UKNC",
+      "repo": "https://github.com/MiSTer-devel/UKNC_MiSTer"
+    },
+    {
+      "folder": "VECTOR06",
+      "name": "Vector-06C",
+      "repo": "https://github.com/MiSTer-devel/Vector-06C_MiSTer"
+    },
+    {
+      "folder": "VideoBrain",
+      "name": "VideoBrain",
+      "repo": "https://github.com/MiSTer-devel/VideoBrain_MiSTer"
+    },
+    {
+      "folder": "VT52",
+      "name": "VT52",
+      "repo": "https://github.com/MiSTer-devel/VT52_MiSTer"
+    },
+    {
+      "folder": "Laser",
+      "name": "VTech Laser 310",
+      "repo": "https://github.com/MiSTer-devel/Laser310_MiSTer"
+    },
+    {
+      "folder": "LASER500",
+      "name": "VTech Laser 500",
+      "repo": "https://github.com/MiSTer-devel/Laser500_MiSTer"
+    },
+    {
+      "folder": "Spectrum",
+      "name": "ZX Spectrum",
+      "repo": "https://github.com/MiSTer-devel/ZX-Spectrum_MISTer"
+    },
+    {
+      "folder": "ZXNext",
+      "name": "ZX Spectrum Next",
+      "repo": "https://github.com/MiSTer-devel/ZXNext_MISTer"
+    },
+    {
+      "folder": "ZX81",
+      "name": "ZX81",
+      "repo": "https://github.com/MiSTer-devel/ZX81_MiSTer"
+    }
+  ],
+  "packages": [
+    {
+      "id": "alpha-nt4-tse",
+      "title": "Windows NT 4.0 Terminal Server (Alpha)",
+      "description": "Windows NT 4.0 Terminal Server for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/NT4TSE_2GB.zip"
+          ],
+          "size": 243518883,
+          "sha1": "a90d46b040b20ecc87d1cbb745480f6809dd578a",
+          "zip": true,
+          "files": [
+            {
+              "member": "NT4TSE_2GB.img",
+              "name": "NT4TSE_2GB.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/nt4tse.nvr"
+          ],
+          "size": 8192,
+          "sha1": "03454355b560e2450e13c05b73cd17b6c0dc52a5",
+          "zip": false,
+          "files": [
+            {
+              "name": "NT4TSE_2GB.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alpha-nt4",
+      "title": "Windows NT 4.0 (Alpha)",
+      "description": "Windows NT 4.0 for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/AlphaNT4_2GB.zip"
+          ],
+          "size": 147014830,
+          "sha1": "f586e80f0eb6bd0664ff7d6363949c6ad779e00f",
+          "zip": true,
+          "files": [
+            {
+              "member": "NT4_2GB.img",
+              "name": "NT4_2GB.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/nt4wksnv.nvr"
+          ],
+          "size": 8192,
+          "sha1": "309e7130bccbf7481d0549bfb4d1c02d71ef2fdd",
+          "zip": false,
+          "files": [
+            {
+              "name": "NT4_2GB.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alpha-vms62",
+      "title": "OpenVMS 6.2",
+      "description": "OpenVMS 6.2 for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/VMS62_2GB_20261108.zip"
+          ],
+          "size": 66277366,
+          "sha1": "2db6f544ad855055329e24f639a43028df7682cb",
+          "zip": true,
+          "files": [
+            {
+              "member": "VMS62_2GB.img",
+              "name": "VMS62_2GB.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            },
+            {
+              "member": "AS200.nvr",
+              "name": "VMS62_2GB.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alpha-vms73",
+      "title": "OpenVMS 7.3",
+      "description": "OpenVMS 7.3 for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/VMS73_2GB_20261108.zip"
+          ],
+          "size": 231326475,
+          "sha1": "d15185aa159be8c49916afc9d6b11ef5c5e5ace5",
+          "zip": true,
+          "files": [
+            {
+              "member": "VMS73_2GB.img",
+              "name": "VMS73_2GB.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            },
+            {
+              "member": "AS200.nvr",
+              "name": "VMS73_2GB.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alpha-vms84",
+      "title": "OpenVMS 8.4",
+      "description": "OpenVMS 8.4 for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/VMS84_4GB_20261108.zip"
+          ],
+          "size": 228000814,
+          "sha1": "605f75858d4b46c384741d72e1f87c337122f688",
+          "zip": true,
+          "files": [
+            {
+              "member": "VMS84_4GB.img",
+              "name": "VMS84_4GB.img",
+              "size": 4294967296,
+              "slot": "disk0"
+            },
+            {
+              "member": "AS200.nvr",
+              "name": "VMS84_4GB.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alpha-win2k-rc2",
+      "title": "Windows 2000 RC2 (Alpha)",
+      "description": "Windows 2000 RC2 for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/Win2k_rc2-disk.zip"
+          ],
+          "size": 482860528,
+          "sha1": "d6e304f43551ff3d559fea96da741139d3833073",
+          "zip": true,
+          "files": [
+            {
+              "member": "Win2k_rc2-disk.img",
+              "name": "Win2k_rc2-disk.img",
+              "size": 4294967296,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/Win2k_works.nvr"
+          ],
+          "size": 8192,
+          "sha1": "48fb4af6a5a50089ecc8cb1aa7682c51cc6dde0a",
+          "zip": false,
+          "files": [
+            {
+              "name": "Win2k_rc2-disk.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "alpha-win2k",
+      "title": "Windows 2000 (Alpha)",
+      "description": "Windows 2000 for Alpha with its NVRAM file.",
+      "cores": [
+        "DecAlphaStation200"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/Alpha_Win2k_4GB.zip"
+          ],
+          "size": 385901063,
+          "sha1": "555a5fbeccec64ccf8fddb116912e84b50a5a0fe",
+          "zip": true,
+          "files": [
+            {
+              "member": "Alpha_Win2k_4GB.img",
+              "name": "Alpha_Win2k_4GB.img",
+              "size": 4294967296,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/mister-decalpha/Windows/Win2k_works.nvr"
+          ],
+          "size": 8192,
+          "sha1": "48fb4af6a5a50089ecc8cb1aa7682c51cc6dde0a",
+          "zip": false,
+          "files": [
+            {
+              "name": "Alpha_Win2k_4GB.nvr",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hp385-netbsd92",
+      "title": "NetBSD 9.2",
+      "description": "NetBSD 9.2 for the HP 9000/385.",
+      "cores": [
+        "HP9K385"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/hp9k715-mister-images/385-NetBSD92.zip"
+          ],
+          "size": 170680240,
+          "sha1": "b4c86ab6dacba1fa1a69eae5c75a8b42986d3f41",
+          "zip": true,
+          "files": [
+            {
+              "member": "NetBSD92-hp385.img",
+              "name": "NetBSD92-hp385.img",
+              "size": 670666752,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hp715-hpux1020",
+      "title": "HP-UX 10.20",
+      "description": "HP-UX 10.20 for the HP 9000/715.",
+      "cores": [
+        "HP9K715"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/hp9k715-mister-images/hp9k715-hpux1020.zip"
+          ],
+          "size": 517361724,
+          "sha1": "41ee8bebcf12980e1366802b6500986d59414d85",
+          "zip": true,
+          "files": [
+            {
+              "member": "hpux1020.img",
+              "name": "hpux1020.img",
+              "size": 4294967296,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hp715-hpux1111",
+      "title": "HP-UX 11.11",
+      "description": "HP-UX 11i v1 with its EEPROM file.",
+      "cores": [
+        "HP9K715"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/hp9k715-mister-images/715-hpux11_11_v1_20261018.zip"
+          ],
+          "size": 1161851036,
+          "sha1": "9e45c38c9c8d2e806c95929a639ec5e8cc6a51e0",
+          "zip": true,
+          "files": [
+            {
+              "member": "hpux1111.img",
+              "name": "hpux1111.img",
+              "size": 8589934592,
+              "slot": "disk0"
+            },
+            {
+              "member": "hpux1111_hp715.eep",
+              "name": "hpux1111.eep",
+              "size": 8192,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rs6k-aix433",
+      "title": "AIX 4.3.3",
+      "description": "AIX 4.3.3 for the IBM RS/6000 7248.",
+      "cores": [
+        "IBMRS6K7248"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/AIX433_4GB.zip"
+          ],
+          "size": 470575325,
+          "sha1": "bff79872fda0a8099244e76556beb7113330e026",
+          "zip": true,
+          "files": [
+            {
+              "member": "AIX433_4GB.img",
+              "name": "AIX433_4GB.img",
+              "size": 4294967296,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rs6k-aix51",
+      "title": "AIX 5.1",
+      "description": "AIX 5.1 for the IBM RS/6000 7248.",
+      "cores": [
+        "IBMRS6K7248"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/AIX51_4GB.zip"
+          ],
+          "size": 228947985,
+          "sha1": "05ecd607b5caad3c03f34ac5b1b8974e8b2679da",
+          "zip": true,
+          "files": [
+            {
+              "member": "AIX51_4GB.img",
+              "name": "AIX51_4GB.img",
+              "size": 4294967296,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/AIX51_7248.nvr"
+          ],
+          "size": 4608,
+          "sha1": "8b1ddd47a1c00365e826e7cd98b16473bf0f3d5b",
+          "zip": false,
+          "files": [
+            {
+              "name": "AIX51_4GB.nvr",
+              "size": 4608,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rs6k-nt4",
+      "title": "Windows NT 4.0 (PowerPC)",
+      "description": "Windows NT 4.0 (PowerPC) for the IBM RS/6000 7248.",
+      "cores": [
+        "IBMRS6K7248"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/NT4_ppc_arc.img.zip"
+          ],
+          "size": 59107616,
+          "sha1": "785dc73c45dd9eab82950d827bbff2644638777e",
+          "zip": true,
+          "files": [
+            {
+              "member": "NT4_ppc_arc.img",
+              "name": "NT4_ppc_arc.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/NT4.nvr"
+          ],
+          "size": 4608,
+          "sha1": "8c59ee60a0ec0739503f66c4f61c06ab7adf6cc4",
+          "zip": false,
+          "files": [
+            {
+              "name": "NT4_ppc_arc.nvr",
+              "size": 4608,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rs6k-os2",
+      "title": "OS/2 Warp (PowerPC)",
+      "description": "OS/2 Warp (PowerPC) for the IBM RS/6000 7248.",
+      "cores": [
+        "IBMRS6K7248"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/OS2_warp_ppc.zip"
+          ],
+          "size": 66608039,
+          "sha1": "ea04eb4c9772e6b6f7b441bad0d7678ecf770905",
+          "zip": true,
+          "files": [
+            {
+              "member": "OS2_warp_ppc.img",
+              "name": "OS2_warp_ppc.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/OS2_850.nvr"
+          ],
+          "size": 4608,
+          "sha1": "ec66c4990e302f3473eb3aa176510f0cbba5213c",
+          "zip": false,
+          "files": [
+            {
+              "name": "OS2_warp_ppc.nvr",
+              "size": 4608,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rs6k-solaris",
+      "title": "Solaris (PowerPC)",
+      "description": "Solaris (PowerPC) for the IBM RS/6000 7248.",
+      "cores": [
+        "IBMRS6K7248"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/Solaris_ppc.zip"
+          ],
+          "size": 116729586,
+          "sha1": "9a9ad9851f389d770b616171de0089db7fb2c5a1",
+          "zip": true,
+          "files": [
+            {
+              "member": "Solaris_ppc.img",
+              "name": "Solaris_ppc.img",
+              "size": 2147483648,
+              "slot": "disk0"
+            }
+          ]
+        },
+        {
+          "urls": [
+            "https://archive.org/download/rs6000_mister/SOL_7248.nvr"
+          ],
+          "size": 4608,
+          "sha1": "147d8b6d4a0eba10ff913bf95ccd323e74c45727",
+          "zip": false,
+          "files": [
+            {
+              "name": "Solaris_ppc.nvr",
+              "size": 4608,
+              "slot": "nvram"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mac-system-71",
+      "title": "Macintosh System 7.1",
+      "description": "Basic 20 MB Macintosh hard disk with System 7.1.",
+      "cores": [
+        "MacLC",
+        "MACPLUS",
+        "MACSE30",
+        "MACIICX",
+        "MACIICI"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/mister-mac-images/MiSTer_mac_7-1.hda.zip"
+          ],
+          "size": 9966067,
+          "sha1": "933b9457c1a3fd6c9ff977d7a0a5999b81f7de19",
+          "zip": true,
+          "files": [
+            {
+              "member": "MiSTer_mac_7-1.hda",
+              "name": "MiSTer_mac_7-1.hda",
+              "size": 21020672,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps1",
+      "title": "NeXTSTEP Apps disc 1",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps1.iso"
+          ],
+          "size": 671088640,
+          "sha1": "9234caa054ead3729aad526c0e150bb7186b1610",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps1.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps2",
+      "title": "NeXTSTEP Apps disc 2",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps2.iso"
+          ],
+          "size": 671088640,
+          "sha1": "9df6b3853d44680ad9e2dad0ae6960c0fad9f804",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps2.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps3",
+      "title": "NeXTSTEP Apps disc 3",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps3.iso"
+          ],
+          "size": 671088640,
+          "sha1": "bd3f571320a2394bdade23ba48f60e5b843b7c0b",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps3.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps4",
+      "title": "NeXTSTEP Apps disc 4",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps4.iso"
+          ],
+          "size": 671088640,
+          "sha1": "de758d7ed64780dae288239ccb180c648719ccb5",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps4.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-apps5",
+      "title": "NeXTSTEP Apps disc 5",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Apps5.iso"
+          ],
+          "size": 671088640,
+          "sha1": "9efce619c539a4941176a0df4b494f5d88fed73b",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Apps5.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-developer1",
+      "title": "NeXTSTEP Developer disc 1",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer1.iso"
+          ],
+          "size": 671088640,
+          "sha1": "6a18e1fed1249d484c193c2a6244c4d8d698e026",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Developer1.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-developer2",
+      "title": "NeXTSTEP Developer disc 2",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer2.iso"
+          ],
+          "size": 671088640,
+          "sha1": "56659ee2db5bc0aa0e811db2c8d6124b4b72de80",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Developer2.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-developer3",
+      "title": "NeXTSTEP Developer disc 3",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Developer3.iso"
+          ],
+          "size": 671088640,
+          "sha1": "b6c9c4cd357d1f3e7cf6be60b8c89d9154c96113",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Developer3.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nextstep-extras",
+      "title": "NeXTSTEP Extras",
+      "description": "CD-ROM of NeXTSTEP software from nextcomputers.org.",
+      "cores": [
+        "NeXT",
+        "NeXT-Color"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/nextstep-apps/NeXTSTEP-Extras.iso"
+          ],
+          "size": 671088640,
+          "sha1": "54f7d510251752e31181d8aab76df2039670c8f2",
+          "zip": false,
+          "files": [
+            {
+              "name": "NeXTSTEP-Extras.iso",
+              "size": 671088640,
+              "slot": "cdrom"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun2-sunos40",
+      "title": "SunOS 4.0",
+      "description": "SunOS 4.0 on a 1 GB disk.",
+      "cores": [
+        "Sun-2"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-2/Sun-2-1g-SunOS_4.img.zip"
+          ],
+          "size": 21079684,
+          "sha1": "de7615842e763e52d4ec4516699b1aee21c12c5a",
+          "zip": true,
+          "files": [
+            {
+              "member": "Sun-2-1g-SunOS_4.img",
+              "name": "Sun-2-1g-SunOS_4.img",
+              "size": 1073741824,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun2-sunos403",
+      "title": "SunOS 4.0.3",
+      "description": "SunOS 4.0.3 on a 1 GB disk.",
+      "cores": [
+        "Sun-2"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-2/Sun-2-1g-SunOS_403.img.zip"
+          ],
+          "size": 25771036,
+          "sha1": "81f973d38625750c81f78f44776e60d1eb34abd9",
+          "zip": true,
+          "files": [
+            {
+              "member": "Sun-2-1g-SunOS_403.img",
+              "name": "Sun-2-1g-SunOS_403.img",
+              "size": 1073741824,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun2-tape-sunos40",
+      "title": "SunOS 4.0 install tape",
+      "description": "Full SunOS 4.0 installer tape.",
+      "cores": [
+        "Sun-2"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-2/Tape-sunos-4.0-sun2.Full.Installer.qic.zip"
+          ],
+          "size": 18665569,
+          "sha1": "d3419a8975a6520a6725603be2504e5c6726f413",
+          "zip": true,
+          "files": [
+            {
+              "member": "sunos-4.0-sun2.qic",
+              "name": "sunos-4.0-sun2.qic",
+              "size": 66326016,
+              "slot": "tape0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun2-tape-sunos403",
+      "title": "SunOS 4.0.3 upgrade tape",
+      "description": "Upgrades SunOS 4.0 to 4.0.3.",
+      "cores": [
+        "Sun-2"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-2/Tape-sunos-4.0.3-sun2.UPGRADE.from.4.qic.zip"
+          ],
+          "size": 16434083,
+          "sha1": "600f8d5f4617e79360eef3d9619114fb4162d166",
+          "zip": true,
+          "files": [
+            {
+              "member": "sunos-4.0.3-sun2.qic",
+              "name": "sunos-4.0.3-sun2.qic",
+              "size": 54383104,
+              "slot": "tape0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun3-sunos411-patched",
+      "title": "SunOS 4.1.1 fully patched",
+      "description": "SunOS 4.1.1 with Y2K and other patches, and bash.",
+      "cores": [
+        "Sun-3"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-3/Sun-3_MiSTer.OS.4.11.with.Y2K.and.other.patches.with.bash.img.zip"
+          ],
+          "size": 98597843,
+          "sha1": "0cdf85700e734eac3add00a3648aeb6fb462f2ce",
+          "zip": true,
+          "files": [
+            {
+              "member": "Sun-3_MiSTer fully patched with bash.img",
+              "name": "Sun-3_MiSTer fully patched with bash.img",
+              "size": 1073741824,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun3-sunos411",
+      "title": "SunOS 4.1.1 with bash",
+      "description": "SunOS 4.1.1 on a 1 GB disk, with bash.",
+      "cores": [
+        "Sun-3"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-3/Sun3-SunOS4_11_with-Bash.img.zip"
+          ],
+          "size": 47512637,
+          "sha1": "828f21bbb45acb019055e1c50b40d19522e1ffab",
+          "zip": true,
+          "files": [
+            {
+              "member": "sd0-1g.img",
+              "name": "Sun3-SunOS411-bash.img",
+              "size": 1073741824,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun3-tape-install",
+      "title": "SunOS 4.1.1 install tape",
+      "description": "SunOS 4.1.1 install tape for the Sun-3.",
+      "cores": [
+        "Sun-3"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-3/Tape-sunos-4.1.1-sun3.qic.zip"
+          ],
+          "size": 59076680,
+          "sha1": "c2383132c772d58bb327990add898c2172fd6121",
+          "zip": true,
+          "files": [
+            {
+              "member": "sunos-4.1.1-sun3.qic",
+              "name": "sunos-4.1.1-sun3.qic",
+              "size": 69019136,
+              "slot": "tape0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun3-tape-patches",
+      "title": "SunOS 4.1.1 patches tape",
+      "description": "SunOS 4.1.1 patches tape for the Sun-3.",
+      "cores": [
+        "Sun-3"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-3/Tape-sunos-4.1.1-patches.qic.zip"
+          ],
+          "size": 56495798,
+          "sha1": "db0960810bbd90604bbc202e4f4ac078f17a71ef",
+          "zip": true,
+          "files": [
+            {
+              "member": "sunos-4.1.1-patches.qic",
+              "name": "sunos-4.1.1-patches.qic",
+              "size": 145684992,
+              "slot": "tape0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sun3-tape-u1",
+      "title": "SunOS 4.1.1 U1 tape",
+      "description": "SunOS 4.1.1 U1 tape for the Sun-3.",
+      "cores": [
+        "Sun-3"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/Sun-3/Tape-sunos-4.1.1u1-sun3.qic.zip"
+          ],
+          "size": 6048852,
+          "sha1": "2098b5c6f7a31ea7c32caa9e9f95a9093cec9270",
+          "zip": true,
+          "files": [
+            {
+              "member": "sunos-4.1.1u1-sun3.qic",
+              "name": "sunos-4.1.1u1-sun3.qic",
+              "size": 14449152,
+              "slot": "tape0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ss20-netbsd11",
+      "title": "NetBSD 11",
+      "description": "NetBSD 11 for the SPARCstation 20.",
+      "cores": [
+        "SunSparcStation"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/SparcStation/netbsd11.zip"
+          ],
+          "size": 271197265,
+          "sha1": "99748bae8d8663c55f0b59347248dc645c931bf6",
+          "zip": true,
+          "files": [
+            {
+              "member": "netbsd11.raw",
+              "name": "netbsd11.raw",
+              "size": 2147483648,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ss20-nextstep33",
+      "title": "NeXTSTEP 3.3 (SPARC)",
+      "description": "NeXTSTEP 3.3 for SPARC. Made for the Sun firmware.",
+      "cores": [
+        "SunSparcStation"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/SparcStation/NeXTSTEP3-3-SPARC_Sun_FIrmware.zip"
+          ],
+          "size": 90911551,
+          "sha1": "a1212a44875da79b46d303a1434e519f1bb6f380",
+          "zip": true,
+          "files": [
+            {
+              "member": "NeXTSTEP3-3-SPARC_Sun_FIrmware.img",
+              "name": "NeXTSTEP33-SPARC.img",
+              "size": 2097152000,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ss20-solaris8",
+      "title": "Solaris 8",
+      "description": "Solaris 8 for the SPARCstation 20.",
+      "cores": [
+        "SunSparcStation"
+      ],
+      "downloads": [
+        {
+          "urls": [
+            "https://archive.org/download/MiSTer_Sun/Sun/SparcStation/sol8-ss20.zip"
+          ],
+          "size": 481049340,
+          "sha1": "9cfea1f2fe5b0ff0732043e2d5355039e20b6adb",
+          "zip": true,
+          "files": [
+            {
+              "member": "sol8-ss20.img",
+              "name": "sol8-ss20.img",
+              "size": 3040870400,
+              "slot": "disk0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

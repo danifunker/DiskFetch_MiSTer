@@ -1,0 +1,7 @@
+folder: SunSparcStation
+core_name: SunSparcStation
+slots:
+  disk0: { index: 0, kind: hdd, ext: [vhd, img, hda, raw], remembered: true }
+  disk1: { index: 1, kind: hdd, ext: [vhd, img, hda, raw], remembered: true }
+  cdrom: { index: 2, kind: cdrom, ext: [iso, cue, chd], remembered: true }
+  nvram: { index: 3, kind: nvram, ext: [nvr], remembered: true }

@@ -1,0 +1,5 @@
+folder: Sun-2
+core_name: Sun-2
+slots:
+  disk0: { index: 0, kind: hdd, ext: [img, vhd], remembered: true }
+  tape0: { index: 1, kind: tape, ext: [qic], remembered: false }

@@ -1,0 +1,297 @@
+//! Planning and carrying out an install.
+use crate::db::{Core, Download, Kind, Package};
+use crate::progress::{human, Phase, Progress};
+use crate::state::{Install, InstalledFile, State};
+use crate::storage::{free_space, Storage};
+use crate::{http, names};
+use anyhow::{bail, Context, Result};
+use std::fs::File;
+use std::io::{BufReader, Read, Write};
+use std::path::{Path, PathBuf};
+
+/// Left free so a full card doesn't break the core's own saves.
+const MARGIN: u64 = 32 << 20;
+const FAT32_MAX: u64 = u32::MAX as u64;
+
+#[derive(Debug, Clone)]
+pub struct Plan {
+    pub package: String,
+    pub core: String,
+    pub dir: PathBuf,
+    downloads: Vec<Download>,
+    /// Final filename for each file, in the same order as `downloads`' files.
+    pub files: Vec<InstalledFile>,
+    replace: bool,
+    fat32: bool,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Space {
+    pub download: u64,
+    pub installed: u64,
+    /// Most space used at any moment, including the margin.
+    pub peak: u64,
+    pub free: u64,
+}
+
+impl Space {
+    pub fn fits(&self) -> bool {
+        self.peak <= self.free
+    }
+}
+
+impl Plan {
+    /// `name` is the filename (without extension) for a renamed copy; `None` keeps the published names.
+    pub fn new(core: &Core, package: &Package, storage: &Storage, drive: usize, name: Option<&str>) -> Result<Plan> {
+        let mut plan = Self::build(core, package, storage.target(drive, core.core_name()), name)?;
+        plan.fat32 = storage.drives[drive].fat32;
+        if let Some(f) = plan.files.iter().find(|f| names::exists(&plan.dir, &f.name)) {
+            bail!("{} already exists there. Choose another name.", f.name);
+        }
+        plan.check_file_sizes()?;
+        Ok(plan)
+    }
+
+    /// Puts the original files back over an existing install.
+    pub fn reset(core: &Core, package: &Package, storage: &Storage, install: &Install) -> Result<Plan> {
+        let (stem, _) = names::split(install.title());
+        let mut plan = Self::build(core, package, install.dir.clone(), Some(stem))?;
+        // Keep the exact names this copy already has, slot by slot.
+        for f in &mut plan.files {
+            if let Some(old) = install.files.iter().find(|o| o.slot == f.slot) {
+                f.name = old.name.clone();
+            }
+        }
+        for f in &plan.files {
+            if !install.files.contains(f) && names::exists(&plan.dir, &f.name) {
+                bail!("{} already exists and isn't part of this copy.", f.name);
+            }
+        }
+        plan.replace = true;
+        plan.fat32 = storage.drives.iter().any(|d| install.dir.starts_with(&d.path) && d.fat32);
+        plan.check_file_sizes()?;
+        Ok(plan)
+    }
+
+    fn build(core: &Core, package: &Package, dir: PathBuf, name: Option<&str>) -> Result<Plan> {
+        let mut downloads = package.downloads.clone();
+        // A disk with no NVRAM of its own gets a private copy of the core's default,
+        // so two systems never share settings.
+        let has_nvram = package.files().any(|f| f.slot == "nvram");
+        let has_disk = package.files().any(|f| f.slot == "disk0");
+        let mut default_nvram = false;
+        if let (Some(nv), true, false) = (&core.default_nvram, has_disk, has_nvram) {
+            downloads.push(nv.clone());
+            default_nvram = true;
+        }
+        let main = package.files().next().context("This package has no files")?;
+        let main_stem = names::split(&main.name).0.to_string();
+        let stem = name.unwrap_or(&main_stem);
+
+        let mut files: Vec<InstalledFile> = Vec::new();
+        for f in downloads.iter().flat_map(|d| &d.files) {
+            let ext = names::split(&f.name).1;
+            let mut out = f.name.clone();
+            if name.is_some() || (default_nvram && f.slot == "nvram") {
+                out = names::join(stem, ext);
+                if files.iter().any(|o| o.name.eq_ignore_ascii_case(&out)) {
+                    out = names::join(&format!("{stem} ({})", f.slot), ext);
+                }
+            }
+            names::validate(&out)?;
+            files.push(InstalledFile { name: out, slot: f.slot.clone() });
+        }
+        Ok(Plan { package: package.id.clone(), core: core.folder.clone(), dir, downloads, files, replace: false, fat32: false })
+    }
+
+    fn check_file_sizes(&self) -> Result<()> {
+        let too_big = self.downloads.iter().any(|d| d.size > FAT32_MAX || d.files.iter().any(|f| f.size > FAT32_MAX));
+        if self.fat32 && too_big {
+            bail!("This drive is FAT32, which can't hold files of 4 GB or more. Use an exFAT drive.");
+        }
+        Ok(())
+    }
+
+    fn work_dir(&self) -> PathBuf {
+        self.dir.join(".diskdb")
+    }
+
+    fn part(&self, d: &Download) -> PathBuf {
+        self.work_dir().join(format!("{}.part", d.sha1.to_lowercase()))
+    }
+
+    pub fn space(&self) -> Result<Space> {
+        let (mut kept, mut peak, mut partial) = (0, 0, 0);
+        for d in &self.downloads {
+            let out: u64 = d.files.iter().map(|f| f.size).sum();
+            // The zip and what comes out of it exist together until extraction succeeds.
+            peak = peak.max(kept + d.size + if d.zip { out } else { 0 });
+            kept += out;
+            partial += self.part(d).metadata().map(|m| m.len()).unwrap_or(0).min(d.size);
+        }
+        Ok(Space {
+            download: self.downloads.iter().map(|d| d.size).sum::<u64>() - partial,
+            installed: kept,
+            peak: peak.saturating_sub(partial) + MARGIN,
+            free: free_space(&self.dir)?,
+        })
+    }
+
+    /// Downloads, verifies, extracts, then records the install.
+    pub fn run(&self, storage: &Storage, agent: &ureq::Agent, progress: &Progress) -> Result<Install> {
+        let space = self.space()?;
+        if !space.fits() {
+            bail!("Not enough space: {} needed, {} free", human(space.peak), human(space.free));
+        }
+        std::fs::create_dir_all(self.work_dir()).with_context(|| format!("Can't create {}", self.dir.display()))?;
+
+        let mut staged: Vec<(PathBuf, PathBuf)> = Vec::new();
+        let result = self.fetch_all(agent, progress, &mut staged);
+        if let Err(e) = result {
+            // Keep partial downloads so the next try resumes; drop half-made images.
+            for (tmp, _) in &staged {
+                let _ = std::fs::remove_file(tmp);
+            }
+            let _ = std::fs::remove_dir(self.work_dir());
+            return Err(e);
+        }
+        // Everything is complete: only now touch the final names.
+        for (tmp, out) in &staged {
+            if !self.replace && names::exists(&self.dir, &out.file_name().unwrap_or_default().to_string_lossy()) {
+                bail!("{} appeared while downloading; nothing was replaced", out.display());
+            }
+            std::fs::rename(tmp, out).with_context(|| format!("Can't create {}", out.display()))?;
+        }
+        let _ = std::fs::remove_dir(self.work_dir());
+
+        let install = Install {
+            package: self.package.clone(),
+            core: self.core.clone(),
+            dir: self.dir.clone(),
+            files: self.files.clone(),
+        };
+        let mut state = State::load(storage)?;
+        state.record(install.clone());
+        state.save(storage)?;
+        Ok(install)
+    }
+
+    fn fetch_all(&self, agent: &ureq::Agent, progress: &Progress, staged: &mut Vec<(PathBuf, PathBuf)>) -> Result<()> {
+        let mut names = self.files.iter();
+        for d in &self.downloads {
+            let part = self.part(d);
+            let outs: Vec<PathBuf> = names.by_ref().take(d.files.len()).map(|f| self.dir.join(&f.name)).collect();
+            let label = d.urls.first().and_then(|u| u.rsplit('/').next()).unwrap_or("file").replace("%20", " ");
+            http::download(agent, &d.urls, d.size, &d.sha1, &part, &label, progress)?;
+            for (i, (f, out)) in d.files.iter().zip(&outs).enumerate() {
+                let tmp = self.work_dir().join(format!("{}.{i}.new", d.sha1.to_lowercase()));
+                staged.push((tmp.clone(), out.clone()));
+                if d.zip {
+                    let shown = out.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                    extract(&part, &f.member, f.size, &tmp, &shown, progress)?;
+                } else {
+                    std::fs::rename(&part, &tmp)?;
+                }
+            }
+            if d.zip {
+                std::fs::remove_file(&part)?;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn extract(zip: &Path, member: &str, size: u64, out: &Path, label: &str, progress: &Progress) -> Result<()> {
+    progress.start(Phase::Extracting, label, 0, size);
+    let mut archive = zip::ZipArchive::new(BufReader::with_capacity(256 << 10, File::open(zip)?))
+        .context("The download isn't a readable zip")?;
+    let mut src = archive.by_name(member).with_context(|| format!("{member} is missing from the zip"))?;
+    if src.size() != size {
+        bail!("{member} isn't the expected size");
+    }
+    let mut dst = File::create(out)?;
+    let mut buf = vec![0u8; 1 << 20];
+    let mut done = 0u64;
+    loop {
+        progress.check()?;
+        let mut n = 0;
+        // Fill the buffer: small writes are slow on SD cards.
+        while n < buf.len() {
+            // The zip reader checks the CRC when it reaches the end.
+            match src.read(&mut buf[n..]).with_context(|| format!("{member} is damaged"))? {
+                0 => break,
+                k => n += k,
+            }
+        }
+        if n == 0 {
+            break;
+        }
+        done += n as u64;
+        if done > size {
+            bail!("{member} is larger than expected");
+        }
+        dst.write_all(&buf[..n]).context("Can't write to the drive")?;
+        progress.add(n as u64);
+    }
+    if done != size {
+        bail!("{member} is shorter than expected");
+    }
+    dst.sync_all()?;
+    Ok(())
+}
+
+/// A free name such as `System 7.5 (2)` for another copy.
+pub fn suggest_name(package: &Package, dir: &Path) -> String {
+    let main = package.files().next().map(|f| f.name.as_str()).unwrap_or("Copy");
+    let (stem, ext) = names::split(main);
+    (2..)
+        .map(|n| format!("{stem} ({n})"))
+        .find(|s| !names::exists(dir, &names::join(s, ext)))
+        .unwrap()
+}
+
+/// Accepts `name` or `name.ext` typed by the user, returning just the stem.
+pub fn typed_stem(package: &Package, typed: &str) -> String {
+    let typed = typed.trim();
+    let ext = package.files().next().map(|f| names::split(&f.name).1).unwrap_or("");
+    let (stem, e) = names::split(typed);
+    if !ext.is_empty() && e.eq_ignore_ascii_case(ext) { stem.to_string() } else { typed.to_string() }
+}
+
+pub fn remove(storage: &Storage, core: &Core, install: &Install) -> Result<()> {
+    crate::mount::unmount(storage, core, install)?;
+    for f in &install.files {
+        match std::fs::remove_file(install.dir.join(&f.name)) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),
+            _ => {}
+        }
+    }
+    let mut state = State::load(storage)?;
+    state.forget(install);
+    state.save(storage)
+}
+
+/// Copies ROMs to a core's new home without replacing anything there.
+pub fn copy_hidden(files: &[PathBuf], dir: &Path) -> Result<()> {
+    std::fs::create_dir_all(dir)?;
+    for f in files {
+        let name = f.file_name().context("Bad filename")?;
+        if !names::exists(dir, &name.to_string_lossy()) {
+            std::fs::copy(f, dir.join(name)).with_context(|| format!("Can't copy {}", f.display()))?;
+        }
+    }
+    Ok(())
+}
+
+/// What a package holds, for lists: "Hard disk + NVRAM".
+pub fn contents(core: &Core, package: &Package) -> String {
+    let mut kinds: Vec<Kind> = Vec::new();
+    for f in package.files() {
+        if let Some(s) = core.slots.get(&f.slot) {
+            if !kinds.contains(&s.kind) {
+                kinds.push(s.kind);
+            }
+        }
+    }
+    kinds.iter().map(|k| k.label()).collect::<Vec<_>>().join(" + ")
+}

@@ -1,0 +1,13 @@
+id: rs6k-aix51
+title: "AIX 5.1"
+description: "AIX 5.1 for the IBM RS/6000 7248."
+cores: [IBMRS6K7248]
+item: rs6000_mister
+files:
+  - path: "AIX51_4GB.zip"
+    extract:
+      - member: "AIX51_4GB.img"
+        slot: disk0
+  - path: "AIX51_7248.nvr"
+    slot: nvram
+    as: "AIX51_4GB.nvr"

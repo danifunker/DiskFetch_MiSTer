@@ -1,0 +1,11 @@
+id: ss20-nextstep33
+title: "NeXTSTEP 3.3 (SPARC)"
+description: "NeXTSTEP 3.3 for SPARC. Made for the Sun firmware."
+cores: [SunSparcStation]
+item: MiSTer_Sun
+files:
+  - path: "Sun/SparcStation/NeXTSTEP3-3-SPARC_Sun_FIrmware.zip"
+    extract:
+      - member: "NeXTSTEP3-3-SPARC_Sun_FIrmware.img"
+        slot: disk0
+        as: "NeXTSTEP33-SPARC.img"

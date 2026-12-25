@@ -1,0 +1,10 @@
+id: ss20-solaris8
+title: "Solaris 8"
+description: "Solaris 8 for the SPARCstation 20."
+cores: [SunSparcStation]
+item: MiSTer_Sun
+files:
+  - path: "Sun/SparcStation/sol8-ss20.zip"
+    extract:
+      - member: "sol8-ss20.img"
+        slot: disk0

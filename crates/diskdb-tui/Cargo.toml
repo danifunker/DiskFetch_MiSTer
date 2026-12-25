@@ -1,0 +1,21 @@
+[package]
+name = "diskdb-tui"
+description = "Menu-driven disk image downloader for MiSTer FPGA"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "diskdb"
+path = "src/main.rs"
+
+[dependencies]
+diskdb-core.workspace = true
+anyhow.workspace = true
+ratatui = "0.30"
+
+[dev-dependencies]
+serde_json.workspace = true
+sha1.workspace = true
+tempfile = "3"
+zip.workspace = true

@@ -1,0 +1,10 @@
+id: hp715-hpux1020
+title: "HP-UX 10.20"
+description: "HP-UX 10.20 for the HP 9000/715."
+cores: [HP9K715]
+item: hp9k715-mister-images
+files:
+  - path: "hp9k715-hpux1020.zip"
+    extract:
+      - member: "hpux1020.img"
+        slot: disk0

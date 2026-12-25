@@ -1,0 +1,10 @@
+id: mac-system-71
+title: "Macintosh System 7.1"
+description: "Basic 20 MB Macintosh hard disk with System 7.1."
+cores: [MacLC, MACPLUS, MACSE30, MACIICX, MACIICI]
+item: mister-mac-images
+files:
+  - path: "MiSTer_mac_7-1.hda.zip"
+    extract:
+      - member: "MiSTer_mac_7-1.hda"
+        slot: disk0

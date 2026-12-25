@@ -1,0 +1,367 @@
+//! Builds the database.
+//!
+//!   diskdb-build cores   refresh data/cores.json from the MiSTer wiki
+//!   diskdb-build db      build db/db.json from data/ and archive.org
+use anyhow::{bail, ensure, Context, Result};
+use diskdb_core::db::{Core, Db, DbFile, Download, Package, Slot, FORMAT};
+use diskdb_core::http;
+use serde::{Deserialize, Serialize};
+use sha1::{Digest, Sha1};
+use std::collections::{BTreeMap, HashMap, HashSet};
+use std::io::{BufReader, Read, Seek, SeekFrom};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+const WIKI: &str = "https://raw.githubusercontent.com/wiki/MiSTer-devel/Wiki_MiSTer/Cores.md";
+
+#[derive(Debug, Serialize, Deserialize, PartialEq)]
+struct WikiCore {
+    folder: String,
+    name: String,
+    repo: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Overlay {
+    folder: String,
+    core_name: String,
+    slots: BTreeMap<String, Slot>,
+    default_nvram: Option<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PackageSrc {
+    id: String,
+    title: String,
+    #[serde(default)]
+    description: String,
+    notes: Option<String>,
+    cores: Vec<String>,
+    /// archive.org item.
+    item: String,
+    files: Vec<FileSrc>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FileSrc {
+    path: String,
+    slot: Option<String>,
+    #[serde(rename = "as")]
+    name: Option<String>,
+    #[serde(default)]
+    extract: Vec<Member>,
+    /// Full URLs of identical copies elsewhere.
+    #[serde(default)]
+    mirrors: Vec<String>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Member {
+    member: String,
+    slot: String,
+    #[serde(rename = "as")]
+    name: Option<String>,
+}
+
+fn main() -> Result<()> {
+    let root = PathBuf::from(std::env::var("DISKDB_REPO").unwrap_or_else(|_| ".".into()));
+    match std::env::args().nth(1).as_deref() {
+        Some("cores") => cores(&root),
+        Some("db") => db(&root),
+        _ => bail!("Usage: diskdb-build cores | db"),
+    }
+}
+
+fn parse_wiki(text: &str) -> Result<Vec<WikiCore>> {
+    let section = text.split("## Computers").nth(1).context("The wiki has no Computers section")?;
+    let section = section.split("\n## ").next().unwrap_or(section);
+    let mut out: Vec<WikiCore> = Vec::new();
+    for line in section.lines().filter(|l| l.starts_with('|') && l.contains("](")) {
+        let cells: Vec<&str> = line.trim_matches('|').split('|').map(str::trim).collect();
+        let parsed = (|| {
+            let (name, rest) = cells.first()?.strip_prefix('[')?.split_once("](")?;
+            let url = rest.split(')').next()?.split("/tree/").next()?;
+            let folder = cells.get(1).filter(|f| !f.is_empty())?;
+            Some(WikiCore { folder: folder.to_string(), name: name.into(), repo: url.trim_end_matches('/').into() })
+        })();
+        let core = parsed.with_context(|| format!("Can't read this wiki row: {line}"))?;
+        ensure!(!out.iter().any(|c| c.folder == core.folder), "Folder {} is listed twice", core.folder);
+        out.push(core);
+    }
+    Ok(out)
+}
+
+fn cores(root: &Path) -> Result<()> {
+    let list = parse_wiki(&http::get_text(&http::agent(), WIKI)?)?;
+    // A reworked wiki page should fail loudly, not empty everyone's menu.
+    ensure!(list.len() >= 80, "Only {} cores found; has the wiki layout changed?", list.len());
+    std::fs::write(root.join("data/cores.json"), serde_json::to_string_pretty(&list)? + "\n")?;
+    println!("{} computer cores", list.len());
+    Ok(())
+}
+
+fn yaml_files(dir: &Path) -> Result<Vec<PathBuf>> {
+    let mut out = Vec::new();
+    for e in std::fs::read_dir(dir).with_context(|| dir.display().to_string())? {
+        let p = e?.path();
+        if p.is_dir() {
+            out.extend(yaml_files(&p)?);
+        } else if p.extension().is_some_and(|x| x == "yaml") {
+            out.push(p);
+        }
+    }
+    out.sort();
+    Ok(out)
+}
+
+fn load<T: serde::de::DeserializeOwned>(p: &Path) -> Result<T> {
+    serde_yaml_ng::from_str(&std::fs::read_to_string(p)?).with_context(|| p.display().to_string())
+}
+
+type ItemFiles = HashMap<String, (u64, String)>;
+
+fn item_files(agent: &ureq::Agent, item: &str) -> Result<ItemFiles> {
+    let v: serde_json::Value = serde_json::from_str(&http::get_text(agent, &format!("https://archive.org/metadata/{item}"))?)?;
+    let files = v["files"].as_array().with_context(|| format!("archive.org has no item {item}"))?;
+    Ok(files
+        .iter()
+        .filter_map(|f| {
+            Some((f["name"].as_str()?.into(), (f["size"].as_str()?.parse().ok()?, f["sha1"].as_str()?.into())))
+        })
+        .collect())
+}
+
+fn archive_url(item: &str, path: &str) -> String {
+    let mut out = format!("https://archive.org/download/{item}/");
+    for b in path.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' | b'/' => out.push(b as char),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+/// Reads parts of a remote file, so a zip's index can be read without the zip.
+struct Remote<'a> {
+    agent: &'a ureq::Agent,
+    url: &'a str,
+    size: u64,
+    pos: u64,
+}
+
+impl Read for Remote<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if self.pos >= self.size || buf.is_empty() {
+            return Ok(0);
+        }
+        let end = (self.pos + buf.len() as u64).min(self.size) - 1;
+        let want = (end - self.pos + 1) as usize;
+        let mut err = String::new();
+        for wait in [0, 1, 3, 6] {
+            std::thread::sleep(std::time::Duration::from_secs(wait));
+            let got = self.agent.get(self.url).header("Range", format!("bytes={}-{end}", self.pos)).call();
+            match got {
+                Ok(r) if r.status().as_u16() == 206 => {
+                    match r.into_body().into_reader().read_exact(&mut buf[..want]) {
+                        Ok(()) => {
+                            self.pos += want as u64;
+                            return Ok(want);
+                        }
+                        Err(e) => err = e.to_string(),
+                    }
+                }
+                Ok(r) => err = format!("status {}", r.status()),
+                Err(e) => err = e.to_string(),
+            }
+        }
+        Err(std::io::Error::other(format!("{}: {err}", self.url)))
+    }
+}
+
+impl Seek for Remote<'_> {
+    fn seek(&mut self, to: SeekFrom) -> std::io::Result<u64> {
+        let p = match to {
+            SeekFrom::Start(p) => p as i64,
+            SeekFrom::End(d) => self.size as i64 + d,
+            SeekFrom::Current(d) => self.pos as i64 + d,
+        };
+        self.pos = u64::try_from(p).map_err(std::io::Error::other)?;
+        Ok(self.pos)
+    }
+}
+
+fn zip_sizes(agent: &ureq::Agent, url: &str, size: u64) -> Result<HashMap<String, u64>> {
+    let remote = Remote { agent, url, size, pos: 0 };
+    let mut z = zip::ZipArchive::new(BufReader::with_capacity(64 << 10, remote)).with_context(|| url.to_string())?;
+    (0..z.len())
+        .map(|i| {
+            let f = z.by_index_raw(i)?;
+            Ok((f.name()?.into_owned(), f.size()))
+        })
+        .collect()
+}
+
+fn basename(p: &str) -> String {
+    p.rsplit('/').next().unwrap_or(p).to_string()
+}
+
+fn build_package(agent: &ureq::Agent, src: &PackageSrc, items: &HashMap<String, ItemFiles>, known: &HashMap<String, Download>) -> Result<Package> {
+    let mut downloads = Vec::new();
+    for f in &src.files {
+        let (size, sha1) = items[&src.item]
+            .get(&f.path)
+            .with_context(|| format!("{} isn't in archive.org item {}", f.path, src.item))?
+            .clone();
+        let mut urls = vec![archive_url(&src.item, &f.path)];
+        urls.extend(f.mirrors.iter().cloned());
+        let files = match (&f.slot, f.extract.is_empty()) {
+            (Some(slot), true) => vec![DbFile {
+                member: String::new(),
+                name: f.name.clone().unwrap_or_else(|| basename(&f.path)),
+                size,
+                slot: slot.clone(),
+            }],
+            (None, false) => {
+                // Same bytes as last time means the same contents: skip the network.
+                let mut sizes: HashMap<String, u64> = known
+                    .get(&sha1)
+                    .map(|d| d.files.iter().map(|x| (x.member.clone(), x.size)).collect())
+                    .unwrap_or_default();
+                if !f.extract.iter().all(|m| sizes.contains_key(&m.member)) {
+                    sizes = zip_sizes(agent, &urls[0], size)?;
+                }
+                f.extract
+                    .iter()
+                    .map(|m| {
+                        let size = *sizes.get(&m.member).with_context(|| {
+                            format!("{} isn't in {}. It has: {:?}", m.member, f.path, sizes.keys())
+                        })?;
+                        let name = m.name.clone().unwrap_or_else(|| basename(&m.member));
+                        Ok(DbFile { member: m.member.clone(), name, size, slot: m.slot.clone() })
+                    })
+                    .collect::<Result<_>>()?
+            }
+            _ => bail!("{}: give either `slot` or `extract`", f.path),
+        };
+        downloads.push(Download { urls, size, sha1, zip: f.slot.is_none(), files });
+    }
+    Ok(Package {
+        id: src.id.clone(),
+        title: src.title.clone(),
+        description: src.description.clone(),
+        notes: src.notes.clone(),
+        cores: src.cores.clone(),
+        downloads,
+    })
+}
+
+fn check(db: &Db) -> Result<()> {
+    let mut ids = HashSet::new();
+    for p in &db.packages {
+        ensure!(ids.insert(&p.id), "{} is used twice", p.id);
+        ensure!(!p.cores.is_empty(), "{} lists no cores", p.id);
+        let mut names = HashSet::new();
+        for f in p.files() {
+            ensure!(names.insert(f.name.to_lowercase()), "{}: two files called {}", p.id, f.name);
+        }
+        for c in &p.cores {
+            let core = db.core(c).filter(|k| &k.folder == c).with_context(|| format!("{}: no core {c}", p.id))?;
+            for f in p.files() {
+                let slot = core.slots.get(&f.slot).with_context(|| format!("{}: {c} has no {} slot", p.id, f.slot))?;
+                let ext = f.name.rsplit('.').next().unwrap_or("").to_lowercase();
+                ensure!(slot.ext.contains(&ext), "{}: {c} can't open .{ext} in {}", p.id, f.slot);
+            }
+        }
+    }
+    Ok(())
+}
+
+fn db(root: &Path) -> Result<()> {
+    let agent = http::agent();
+    let out = root.join("db/db.json");
+    let mut known: HashMap<String, Download> = HashMap::new();
+    if let Some(old) = std::fs::read_to_string(&out).ok().and_then(|t| Db::parse(&t).ok()) {
+        for d in old.packages.into_iter().flat_map(|p| p.downloads) {
+            known.insert(d.sha1.clone(), d);
+        }
+    }
+
+    let wiki: Vec<WikiCore> = serde_json::from_str(&std::fs::read_to_string(root.join("data/cores.json"))?)?;
+    let mut cores: Vec<Core> = wiki
+        .into_iter()
+        .map(|c| Core { folder: c.folder, name: c.name, repo: c.repo, core_name: None, slots: BTreeMap::new(), default_nvram: None })
+        .collect();
+    for p in yaml_files(&root.join("data/overlays"))? {
+        let o: Overlay = load(&p)?;
+        let core = cores
+            .iter_mut()
+            .find(|c| c.folder == o.folder)
+            .with_context(|| format!("{}: the wiki has no folder {}", p.display(), o.folder))?;
+        core.core_name = Some(o.core_name);
+        core.slots = o.slots;
+        if let Some(url) = o.default_nvram {
+            let r = agent.get(&url).call()?;
+            ensure!(r.status().as_u16() == 200, "{url}: {}", r.status());
+            let mut data = Vec::new();
+            r.into_body().into_reader().take(1 << 20).read_to_end(&mut data)?;
+            let size = data.len() as u64;
+            let file = DbFile { member: String::new(), name: basename(&url), size, slot: "nvram".into() };
+            core.default_nvram =
+                Some(Download { urls: vec![url], size, sha1: http::hex(&Sha1::digest(&data)), zip: false, files: vec![file] });
+        }
+    }
+
+    let sources: Vec<PackageSrc> = yaml_files(&root.join("data/packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
+    let mut items = HashMap::new();
+    for s in &sources {
+        if !items.contains_key(&s.item) {
+            items.insert(s.item.clone(), item_files(&agent, &s.item)?);
+        }
+    }
+    // A few at a time: quick, and polite to archive.org.
+    let queue = Mutex::new(sources.iter().enumerate());
+    let done = Mutex::new(Vec::new());
+    std::thread::scope(|s| {
+        for _ in 0..4 {
+            s.spawn(|| loop {
+                let Some((i, src)) = queue.lock().unwrap().next() else { break };
+                let r = build_package(&agent, src, &items, &known).with_context(|| src.id.clone());
+                done.lock().unwrap().push((i, r));
+            });
+        }
+    });
+    let mut done = done.into_inner().unwrap();
+    done.sort_by_key(|(i, _)| *i);
+    let packages = done.into_iter().map(|(_, r)| r).collect::<Result<Vec<_>>>()?;
+
+    let db = Db { v: FORMAT, cores, packages };
+    check(&db)?;
+    let text = serde_json::to_string_pretty(&db)? + "\n";
+    Db::parse(&text)?;
+    std::fs::write(&out, text)?;
+    println!("{} cores, {} packages", db.cores.len(), db.packages.len());
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn reads_wiki_rows() {
+        let t = "## Computers\n|Core| Home|\n|:---|:---|\n| [A (x)](https://github.com/o/A_MiSTer/tree/main) |A| No | |\n\
+                 | [TK](https://github.com/o/TK) | TK2000 | No ||\n## Consoles\n| [N](https://x/N) |N| No | |\n";
+        let c = parse_wiki(t).unwrap();
+        assert_eq!(c.len(), 2);
+        assert_eq!((c[0].name.as_str(), c[0].repo.as_str()), ("A (x)", "https://github.com/o/A_MiSTer"));
+        assert_eq!(c[1].folder, "TK2000");
+    }
+    #[test]
+    fn escapes_urls() {
+        assert_eq!(archive_url("i", "a b/c&d.zip"), "https://archive.org/download/i/a%20b/c%26d.zip");
+    }
+}

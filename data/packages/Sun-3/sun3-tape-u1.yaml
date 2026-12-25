@@ -1,0 +1,10 @@
+id: sun3-tape-u1
+title: "SunOS 4.1.1 U1 tape"
+description: "SunOS 4.1.1 U1 tape for the Sun-3."
+cores: [Sun-3]
+item: MiSTer_Sun
+files:
+  - path: "Sun/Sun-3/Tape-sunos-4.1.1u1-sun3.qic.zip"
+    extract:
+      - member: "sunos-4.1.1u1-sun3.qic"
+        slot: tape0

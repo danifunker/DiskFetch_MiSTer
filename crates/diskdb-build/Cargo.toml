@@ -1,0 +1,16 @@
+[package]
+name = "diskdb-build"
+description = "Builds db.json from the MiSTer wiki, slot overlays, package files and archive.org"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+
+[dependencies]
+diskdb-core.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+serde_yaml_ng = "0.10"
+anyhow.workspace = true
+sha1.workspace = true
+ureq.workspace = true
+zip.workspace = true

@@ -1,0 +1,572 @@
+[
+  {
+    "folder": "3B1",
+    "name": "3B1 (Unix PC)",
+    "repo": "https://github.com/MiSTer-devel/3B1"
+  },
+  {
+    "folder": "ARCHIE",
+    "name": "Acorn Archimedes",
+    "repo": "https://github.com/MiSTer-devel/Archie_MiSTer"
+  },
+  {
+    "folder": "AcornAtom",
+    "name": "Acorn Atom",
+    "repo": "https://github.com/MiSTer-devel/AcornAtom_MiSTer"
+  },
+  {
+    "folder": "AcornElectron",
+    "name": "Acorn Electron",
+    "repo": "https://github.com/MiSTer-devel/AcornElectron_MiSTer"
+  },
+  {
+    "folder": "AliceMC10",
+    "name": "Alice MC10",
+    "repo": "https://github.com/MiSTer-devel/AliceMC10_MiSTer"
+  },
+  {
+    "folder": "Altair8800",
+    "name": "Altair 8800",
+    "repo": "https://github.com/MiSTer-devel/Altair8800_Mister"
+  },
+  {
+    "folder": "Amstrad",
+    "name": "Amstrad CPC 6128",
+    "repo": "https://github.com/MiSTer-devel/Amstrad_MiSTer"
+  },
+  {
+    "folder": "Amstrad PCW",
+    "name": "Amstrad PCW",
+    "repo": "https://github.com/MiSTer-devel/Amstrad-PCW_MiSTer"
+  },
+  {
+    "folder": "AO486",
+    "name": "ao486 (PC 486)",
+    "repo": "https://github.com/MiSTer-devel/ao486_MiSTer"
+  },
+  {
+    "folder": "APOGEE",
+    "name": "Apogee",
+    "repo": "https://github.com/MiSTer-devel/Apogee_MiSTer"
+  },
+  {
+    "folder": "APPLE-I",
+    "name": "Apple I",
+    "repo": "https://github.com/MiSTer-devel/Apple-I_MiSTer"
+  },
+  {
+    "folder": "Apple-II",
+    "name": "Apple II+/IIe",
+    "repo": "https://github.com/MiSTer-devel/Apple-II_MiSTer"
+  },
+  {
+    "folder": "Apple-IIgs",
+    "name": "Apple IIgs",
+    "repo": "https://github.com/MiSTer-devel/Apple-IIgs_MiSTer"
+  },
+  {
+    "folder": "Apple-III",
+    "name": "Apple III",
+    "repo": "https://github.com/MiSTer-devel/Apple-III_MiSTer"
+  },
+  {
+    "folder": "Apple-Lisa",
+    "name": "Apple Lisa",
+    "repo": "https://github.com/MiSTer-devel/Apple-Lisa_MiSTer"
+  },
+  {
+    "folder": "MACIICI",
+    "name": "Apple Macintosh IIci",
+    "repo": "https://github.com/MiSTer-devel/MacSE30_MiSTer"
+  },
+  {
+    "folder": "MACIICX",
+    "name": "Apple Macintosh IIcx",
+    "repo": "https://github.com/MiSTer-devel/MacSE30_MiSTer"
+  },
+  {
+    "folder": "MACPLUS",
+    "name": "Apple Macintosh Plus",
+    "repo": "https://github.com/MiSTer-devel/MacPlus_MiSTer"
+  },
+  {
+    "folder": "MacLC",
+    "name": "Apple Macintosh LC",
+    "repo": "https://github.com/MiSTer-devel/MacLC_MiSTer"
+  },
+  {
+    "folder": "MACSE30",
+    "name": "Apple Macintosh SE/30",
+    "repo": "https://github.com/MiSTer-devel/MacSE30_MiSTer"
+  },
+  {
+    "folder": "MacQuadra800",
+    "name": "Apple Macintosh Quadra 800",
+    "repo": "https://github.com/MiSTer-devel/MacQuadra800_MiSTer"
+  },
+  {
+    "folder": "MacPPC7300",
+    "name": "Apple Power Macintosh 7300",
+    "repo": "https://github.com/MiSTer-devel/MacPPC7300_MiSTer"
+  },
+  {
+    "folder": "ATARI800",
+    "name": "Atari 800XL",
+    "repo": "https://github.com/MiSTer-devel/Atari800_MiSTer"
+  },
+  {
+    "folder": "AtariST",
+    "name": "Atari ST/STe",
+    "repo": "https://github.com/MiSTer-devel/AtariST_MiSTer"
+  },
+  {
+    "folder": "RX78",
+    "name": "Bandai RX-78",
+    "repo": "https://github.com/MiSTer-devel/RX-78_MiSTer"
+  },
+  {
+    "folder": "BBCMicro",
+    "name": "BBC Micro B, Master",
+    "repo": "https://github.com/MiSTer-devel/BBCMicro_MiSTer"
+  },
+  {
+    "folder": "Lynx48",
+    "name": "Camputers Lynx 48k, 96k",
+    "repo": "https://github.com/MiSTer-devel/Lynx48_MiSTer"
+  },
+  {
+    "folder": "Casio_PV-2000",
+    "name": "Casio PV-2000",
+    "repo": "https://github.com/MiSTer-devel/Casio_PV-2000_MiSTer"
+  },
+  {
+    "folder": "Adam",
+    "name": "Coleco Adam",
+    "repo": "https://github.com/MiSTer-devel/ColecoAdam_MiSTer"
+  },
+  {
+    "folder": "CoCo2",
+    "name": "Color Computer 2, Dragon 32",
+    "repo": "https://github.com/MiSTer-devel/CoCo2_MiSTer"
+  },
+  {
+    "folder": "COCO3",
+    "name": "Color Computer 3",
+    "repo": "https://github.com/MiSTer-devel/CoCo3_MiSTer"
+  },
+  {
+    "folder": "eg2000",
+    "name": "Colour Genie EG2000",
+    "repo": "https://github.com/MiSTer-devel/EG2000_MiSTer"
+  },
+  {
+    "folder": "C16",
+    "name": "Commodore 16, Plus/4",
+    "repo": "https://github.com/MiSTer-devel/C16_MiSTer"
+  },
+  {
+    "folder": "C64",
+    "name": "Commodore 64, Ultimax",
+    "repo": "https://github.com/MiSTer-devel/C64_MiSTer"
+  },
+  {
+    "folder": "C128",
+    "name": "Commodore 128",
+    "repo": "https://github.com/MiSTer-devel/C128_MiSTer"
+  },
+  {
+    "folder": "Amiga",
+    "name": "Commodore Amiga",
+    "repo": "https://github.com/MiSTer-devel/Minimig-AGA_MiSTer"
+  },
+  {
+    "folder": "CBM-II",
+    "name": "Commodore CBM-II",
+    "repo": "https://github.com/MiSTer-devel/CBM-II_MiSTer"
+  },
+  {
+    "folder": "PET2001",
+    "name": "Commodore PET",
+    "repo": "https://github.com/MiSTer-devel/PET2001_MiSTer"
+  },
+  {
+    "folder": "VIC20",
+    "name": "Commodore VIC-20",
+    "repo": "https://github.com/MiSTer-devel/VIC20_MiSTer"
+  },
+  {
+    "folder": "UK101",
+    "name": "Compukit UK101",
+    "repo": "https://github.com/MiSTer-devel/UK101_MiSTer"
+  },
+  {
+    "folder": "COSMAC-VIP",
+    "name": "COSMAC VIP",
+    "repo": "https://github.com/MiSTer-devel/COSMAC-VIP_MiSTer"
+  },
+  {
+    "folder": "Cray-XMP",
+    "name": "Cray XMP",
+    "repo": "https://github.com/MiSTer-devel/Cray-XMP_MiSTer"
+  },
+  {
+    "folder": "PDP1",
+    "name": "DEC PDP-1",
+    "repo": "https://github.com/MiSTer-devel/PDP1_MiSTer"
+  },
+  {
+    "folder": "DecAlphaStation200",
+    "name": "DEC AlphaStation 200",
+    "repo": "https://github.com/MiSTer-devel/DECAlphaStation200_MiSTer"
+  },
+  {
+    "folder": "EDSAC",
+    "name": "EDSAC",
+    "repo": "https://github.com/MiSTer-devel/EDSAC_MiSTer"
+  },
+  {
+    "folder": "Enterprise",
+    "name": "Elan Enterprise",
+    "repo": "https://github.com/MiSTer-devel/Enterprise_MiSTer"
+  },
+  {
+    "folder": "BK0011M",
+    "name": "Electronika BK0011M",
+    "repo": "https://github.com/MiSTer-devel/BK0011M_MiSTer"
+  },
+  {
+    "folder": "EXL100",
+    "name": "Exelvision EXL 100",
+    "repo": "https://github.com/MiSTer-devel/EXL100_MiSTer"
+  },
+  {
+    "folder": "FM-7",
+    "name": "FM-7/FM-77AV",
+    "repo": "https://github.com/MiSTer-devel/FM-7_MiSTer"
+  },
+  {
+    "folder": "Galaksija",
+    "name": "Galaksija",
+    "repo": "https://github.com/MiSTer-devel/Galaksija_MiSTer"
+  },
+  {
+    "folder": "BasicMasterJr",
+    "name": "Hitachi Basic Master Jr",
+    "repo": "https://github.com/MiSTer-devel/BasicMasterJr_MiSTer"
+  },
+  {
+    "folder": "BasicMasterL3",
+    "name": "Hitachi Basic Master Advanced",
+    "repo": "https://github.com/MiSTer-devel/BasicMasterL3_MiSTer"
+  },
+  {
+    "folder": "Homelab",
+    "name": "Homelab KIT",
+    "repo": "https://github.com/MiSTer-devel/Homelab-MiSTer"
+  },
+  {
+    "folder": "HP9K385",
+    "name": "HP 9000 Model 300 Series 385",
+    "repo": "https://github.com/MiSTer-devel/HP9K385_MiSTer"
+  },
+  {
+    "folder": "HP9K715",
+    "name": "HP 9000 Model 700 Series 715",
+    "repo": "https://github.com/MiSTer-devel/HP9K715_MiSTer"
+  },
+  {
+    "folder": "PCXT",
+    "name": "IBM PC/XT",
+    "repo": "https://github.com/MiSTer-devel/PCXT_MiSTer"
+  },
+  {
+    "folder": "PCXT-EGA",
+    "name": "IBM PC/XT EGA",
+    "repo": "https://github.com/MiSTer-devel/PCXT-EGA_MiSTer"
+  },
+  {
+    "folder": "PCAT-286",
+    "name": "IBM PC/AT 286",
+    "repo": "https://github.com/MiSTer-devel/PCAT-286_MiSTer"
+  },
+  {
+    "folder": "IBMRS6K7248",
+    "name": "IBM RS/6000 7248 42p",
+    "repo": "https://github.com/MiSTer-devel/IBMRS6K7248_MiSTer"
+  },
+  {
+    "folder": "Interact",
+    "name": "Interact Home Computer",
+    "repo": "https://github.com/MiSTer-devel/Interact_MiSTer"
+  },
+  {
+    "folder": "IQ151",
+    "name": "IQ 151",
+    "repo": "https://github.com/MiSTer-devel/IQ151_MiSTer"
+  },
+  {
+    "folder": "Jupiter",
+    "name": "Jupiter Ace",
+    "repo": "https://github.com/MiSTer-devel/Jupiter_MiSTer"
+  },
+  {
+    "folder": "AQUARIUS",
+    "name": "Mattel Aquarius",
+    "repo": "https://github.com/MiSTer-devel/Aquarius_MISTer"
+  },
+  {
+    "folder": "MTX512",
+    "name": "Memotech MTX512",
+    "repo": "https://github.com/MiSTer-devel/Memotech_MiSTer"
+  },
+  {
+    "folder": "MSX",
+    "name": "MSX",
+    "repo": "https://github.com/MiSTer-devel/MSX_MiSTer"
+  },
+  {
+    "folder": "MultiComp",
+    "name": "MultiComp",
+    "repo": "https://github.com/MiSTer-devel/MultiComp_MiSTer"
+  },
+  {
+    "folder": "JR100",
+    "name": "National JR-100",
+    "repo": "https://github.com/MiSTer-devel/JR100_MiSTer"
+  },
+  {
+    "folder": "PC6001",
+    "name": "NEC PC-6001",
+    "repo": "https://github.com/MiSTer-devel/PC-6001_MiSTer"
+  },
+  {
+    "folder": "PC8001",
+    "name": "NEC PC-8001",
+    "repo": "https://github.com/MiSTer-devel/PC-8001_MiSTer"
+  },
+  {
+    "folder": "PC8801",
+    "name": "NEC PC-8801",
+    "repo": "https://github.com/MiSTer-devel/PC88_MiSTer"
+  },
+  {
+    "folder": "NeXT",
+    "name": "NeXT",
+    "repo": "https://github.com/MiSTer-devel/NeXT_MiSTer"
+  },
+  {
+    "folder": "NeXT-Color",
+    "name": "NeXT-Color",
+    "repo": "https://github.com/MiSTer-devel/NeXT-Color_MiSTer"
+  },
+  {
+    "folder": "PMD85",
+    "name": "PMD 85",
+    "repo": "https://github.com/MiSTer-devel/PMD85_MiSTer"
+  },
+  {
+    "folder": "Ondra_SPO186",
+    "name": "Ondra SPO 186",
+    "repo": "https://github.com/MiSTer-devel/OndraSPO186_MiSTer"
+  },
+  {
+    "folder": "ORAO",
+    "name": "Orao",
+    "repo": "https://github.com/MiSTer-devel/Orao_MiSTer"
+  },
+  {
+    "folder": "Oric",
+    "name": "Oric-1, Oric Atmos",
+    "repo": "https://github.com/MiSTer-devel/Oric_MiSTer"
+  },
+  {
+    "folder": "Osborne",
+    "name": "Osborne 1",
+    "repo": "https://github.com/MiSTer-devel/Osborne_MiSTer"
+  },
+  {
+    "folder": "P2000T",
+    "name": "Philips P2000T",
+    "repo": "https://github.com/MiSTer-devel/P2000T_MiSTer"
+  },
+  {
+    "folder": "VG5000",
+    "name": "Philips VG5000µ",
+    "repo": "https://github.com/MiSTer-devel/VG5000_MiSTer"
+  },
+  {
+    "folder": "SAMCOUPE",
+    "name": "SAM Coupé",
+    "repo": "https://github.com/MiSTer-devel/SAM-Coupe_MiSTer"
+  },
+  {
+    "folder": "SC3000",
+    "name": "Sega SC-3000 / SG-1000",
+    "repo": "https://github.com/MiSTer-devel/SC3000_MiSTer"
+  },
+  {
+    "folder": "SharpMZ",
+    "name": "Sharp MZ",
+    "repo": "https://github.com/MiSTer-devel/SharpMZ_MiSTer"
+  },
+  {
+    "folder": "SharpMZ2500",
+    "name": "Sharp MZ 2500",
+    "repo": "https://github.com/MiSTer-devel/SharpMZ2500_MiSTer"
+  },
+  {
+    "folder": "SharpX1",
+    "name": "Sharp X1",
+    "repo": "https://github.com/MiSTer-devel/SharpX1_Mister"
+  },
+  {
+    "folder": "X68000",
+    "name": "Sharp X68000",
+    "repo": "https://github.com/MiSTer-devel/X68000_MiSTer"
+  },
+  {
+    "folder": "SGIIndy",
+    "name": "SGI Indy",
+    "repo": "https://github.com/MiSTer-devel/SGIIndy_MiSTer"
+  },
+  {
+    "folder": "QL",
+    "name": "Sinclair QL",
+    "repo": "https://github.com/MiSTer-devel/QL_MiSTer"
+  },
+  {
+    "folder": "SonySMC777",
+    "name": "Sony SMC-777",
+    "repo": "https://github.com/MiSTer-devel/SonySMC777_MiSTer"
+  },
+  {
+    "folder": "Sord M5",
+    "name": "Sord M5",
+    "repo": "https://github.com/MiSTer-devel/SordM5_MiSTer"
+  },
+  {
+    "folder": "Neon",
+    "name": "Soyuz-Neon PK-11/16",
+    "repo": "https://github.com/MiSTer-devel/Neon_MiSTer"
+  },
+  {
+    "folder": "SPMX",
+    "name": "Specialist/MX",
+    "repo": "https://github.com/MiSTer-devel/Specialist_MiSTer"
+  },
+  {
+    "folder": "SVI328",
+    "name": "Spectravideo SV-328",
+    "repo": "https://github.com/MiSTer-devel/SVI328_MiSTer"
+  },
+  {
+    "folder": "Sun-2",
+    "name": "Sun-2",
+    "repo": "https://github.com/MiSTer-devel/Sun-2_MiSTer"
+  },
+  {
+    "folder": "Sun-3",
+    "name": "Sun-3",
+    "repo": "https://github.com/MiSTer-devel/Sun-3_MiSTer"
+  },
+  {
+    "folder": "SunSparcStation",
+    "name": "SunSparcStation20",
+    "repo": "https://github.com/MiSTer-devel/SunSparcStation20_MiSTer"
+  },
+  {
+    "folder": "XL1200",
+    "name": "Symbolics XL1200",
+    "repo": "https://github.com/MiSTer-devel/Symbolics-XL1200_MiSTer"
+  },
+  {
+    "folder": "Tandy1000",
+    "name": "Tandy 1000",
+    "repo": "https://github.com/MiSTer-devel/Tandy1000_MiSTer"
+  },
+  {
+    "folder": "PCjr",
+    "name": "PCjr",
+    "repo": "https://github.com/MiSTer-devel/PCjr_MiSTer"
+  },
+  {
+    "folder": "TatungEinstein",
+    "name": "Tatung Einstein TC-01",
+    "repo": "https://github.com/MiSTer-devel/TatungEinstein_MiSTer"
+  },
+  {
+    "folder": "TI-99_4A",
+    "name": "TI-99/4A",
+    "repo": "https://github.com/MiSTer-devel/TI-99_4A_MiSTer"
+  },
+  {
+    "folder": "TK2000",
+    "name": "TK2000",
+    "repo": "https://github.com/MiSTer-devel/TK2000_MiSTer"
+  },
+  {
+    "folder": "TomyTutor",
+    "name": "Tomy Tutor",
+    "repo": "https://github.com/MiSTer-devel/TomyTutor_MiSTer"
+  },
+  {
+    "folder": "Pasopia7",
+    "name": "Toshiba Pasopia 7",
+    "repo": "https://github.com/MiSTer-devel/Pasopia7_MiSTer"
+  },
+  {
+    "folder": "TRS-80",
+    "name": "TRS-80 Model 1",
+    "repo": "https://github.com/MiSTer-devel/TRS-80_MiSTer"
+  },
+  {
+    "folder": "TSConf",
+    "name": "TSConf",
+    "repo": "https://github.com/MiSTer-devel/TSConf_MiSTer"
+  },
+  {
+    "folder": "UKNC",
+    "name": "UKNC",
+    "repo": "https://github.com/MiSTer-devel/UKNC_MiSTer"
+  },
+  {
+    "folder": "VECTOR06",
+    "name": "Vector-06C",
+    "repo": "https://github.com/MiSTer-devel/Vector-06C_MiSTer"
+  },
+  {
+    "folder": "VideoBrain",
+    "name": "VideoBrain",
+    "repo": "https://github.com/MiSTer-devel/VideoBrain_MiSTer"
+  },
+  {
+    "folder": "VT52",
+    "name": "VT52",
+    "repo": "https://github.com/MiSTer-devel/VT52_MiSTer"
+  },
+  {
+    "folder": "Laser",
+    "name": "VTech Laser 310",
+    "repo": "https://github.com/MiSTer-devel/Laser310_MiSTer"
+  },
+  {
+    "folder": "LASER500",
+    "name": "VTech Laser 500",
+    "repo": "https://github.com/MiSTer-devel/Laser500_MiSTer"
+  },
+  {
+    "folder": "Spectrum",
+    "name": "ZX Spectrum",
+    "repo": "https://github.com/MiSTer-devel/ZX-Spectrum_MISTer"
+  },
+  {
+    "folder": "ZXNext",
+    "name": "ZX Spectrum Next",
+    "repo": "https://github.com/MiSTer-devel/ZXNext_MISTer"
+  },
+  {
+    "folder": "ZX81",
+    "name": "ZX81",
+    "repo": "https://github.com/MiSTer-devel/ZX81_MiSTer"
+  }
+]

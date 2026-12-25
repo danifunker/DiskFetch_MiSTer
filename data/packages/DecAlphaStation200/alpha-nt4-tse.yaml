@@ -1,0 +1,13 @@
+id: alpha-nt4-tse
+title: "Windows NT 4.0 Terminal Server (Alpha)"
+description: "Windows NT 4.0 Terminal Server for Alpha with its NVRAM file."
+cores: [DecAlphaStation200]
+item: mister-decalpha
+files:
+  - path: "Windows/NT4TSE_2GB.zip"
+    extract:
+      - member: "NT4TSE_2GB.img"
+        slot: disk0
+  - path: "Windows/nt4tse.nvr"
+    slot: nvram
+    as: "NT4TSE_2GB.nvr"
