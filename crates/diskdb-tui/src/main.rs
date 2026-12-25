@@ -10,10 +10,10 @@ use diskdb_core::db::Db;
 use diskdb_core::install::Plan;
 use diskdb_core::progress::{human, Progress, RateMeter};
 use diskdb_core::storage::Storage;
-use diskdb_core::{http, mount, state};
+use diskdb_core::{http, mount, sources};
 use ratatui::crossterm::event::{self, Event, KeyEventKind};
 use std::path::{Path, PathBuf};
-use std::sync::{mpsc, Arc};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 const DB_URL: &str = "https://raw.githubusercontent.com/danifunker/DiskDB_MiSTer/main/db/db.json";
@@ -32,7 +32,11 @@ const HELP: &str = "DiskDB - disk images for MiSTer cores
   diskdb drives               list drives and free space
 
   --root DIR                  use DIR in place of / (for testing)
-  --db FILE                   use a local database file";
+  --db FILE                   use a local database file
+
+Add other people's lists in /media/fat/diskdb.ini:
+  [a_name]
+  db_url = https://address/of/db.json";
 
 fn main() -> Result<()> {
     let mut words = Vec::new();
@@ -104,21 +108,9 @@ fn load_db(storage: &Storage, agent: &http::Agent, file: Option<&Path>) -> Resul
         let text = std::fs::read_to_string(f).with_context(|| f.display().to_string())?;
         return Ok((Db::parse(&text)?, None));
     }
-    let cache = storage.config_dir().join("db.json");
+    let sources = sources::read(storage, DB_URL)?;
     // Don't make someone without a network wait for every timeout.
-    let (tx, rx) = mpsc::channel();
-    let a = agent.clone();
-    std::thread::spawn(move || tx.send(http::get_text(&a, DB_URL)));
-    if let Ok(Ok(text)) = rx.recv_timeout(Duration::from_secs(8)) {
-        let db = Db::parse(&text)?;
-        let _ = state::write_atomic(&cache, text.as_bytes());
-        return Ok((db, None));
-    }
-    let note = Some("Couldn't check for new disks; showing the last known list".to_string());
-    if let Some(db) = std::fs::read_to_string(&cache).ok().and_then(|t| Db::parse(&t).ok()) {
-        return Ok((db, note));
-    }
-    Ok((Db::parse(BUILT_IN)?, note))
+    sources::load(storage, agent, &sources, BUILT_IN, Duration::from_secs(8))
 }
 
 fn install(
@@ -145,6 +137,10 @@ fn install(
     }
     let name = opts.get("--name").map(|n| diskdb_core::install::typed_stem(package, n));
     let plan = Plan::new(core, package, storage, drive, name.as_deref())?;
+    let space = plan.space()?;
+    if let Some(rate) = diskdb_core::speed::expected(storage, &plan.dir) {
+        println!("Takes {}, if the download keeps up", diskdb_core::speed::about(space.written, rate));
+    }
     let progress = Arc::new(Progress::default());
     let done = std::thread::scope(|s| {
         let job = s.spawn(|| plan.run(storage, agent, &progress));

@@ -48,6 +48,9 @@ pub fn draw(f: &mut Frame, app: &App) {
         Some(Screen::Package { core, package, sel }) => {
             let p = app.package(package);
             let mut lines = vec![Line::from(p.description.clone())];
+            if let Some(s) = &p.source {
+                lines.push(Line::from(format!("From the list {s}")).style(DIM));
+            }
             if let Some(n) = &p.notes {
                 lines.push(Line::from(n.clone()).style(Color::Yellow));
             }
@@ -120,7 +123,8 @@ pub fn draw(f: &mut Frame, app: &App) {
             paragraph(f, body, title, lines);
         }
         Some(Screen::Working) | None => {
-            help = "Esc: stop (you can continue later)";
+            let saving = app.job.as_ref().is_some_and(|j| j.progress.snapshot().0 == Phase::Saving);
+            help = if saving { "Esc: don't keep it" } else { "Esc: stop (you can continue later)" };
             working(f, body, app);
         }
     }
@@ -175,11 +179,12 @@ fn working(f: &mut Frame, area: Rect, app: &App) {
             .spacing(1)
             .areas(inner);
     let verb = match phase {
-        _ if job.progress.cancelled() => "Stopping...",
+        _ if job.progress.cancelled() && phase != Phase::Saving => "Stopping...",
         Phase::Starting => "Starting...",
         Phase::Downloading => "Downloading",
         Phase::Verifying => "Checking what's already here",
         Phase::Extracting => "Extracting",
+        Phase::Saving => "Stopping: keeping what was downloaded",
     };
     f.render_widget(Paragraph::new(vec![Line::from(verb).style(BOLD), Line::from(label)]), what);
     let ratio = if total == 0 { 0.0 } else { (done as f64 / total as f64).clamp(0.0, 1.0) };

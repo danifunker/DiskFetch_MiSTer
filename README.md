@@ -4,7 +4,8 @@ A menu for downloading hard disks, CD-ROMs, tapes and NVRAM files for MiSTer's c
 
 - Shows which cores have downloads
 - Puts files where the core looks, on the SD card or a USB drive
-- Checks free space before downloading, counting the zip and its contents together
+- Checks free space before downloading, and says how long it should take on that drive
+- Keeps smaller zips in memory, so a slow SD card only has to write the disk itself
 - Downloads over several connections, because archive.org limits the speed of each one
 - Shows download and extraction speed, and continues interrupted downloads
 - Never replaces a disk you have used, unless you choose **Reset to original**
@@ -16,6 +17,17 @@ A menu for downloading hard disks, CD-ROMs, tapes and NVRAM files for MiSTer's c
 Unzip `DiskDB_MiSTer.zip` onto the root of the SD card, then run `diskdb` from the Scripts menu.
 
 Over ssh, `/media/fat/Scripts/diskdb.sh --help` lists commands that work without the menu.
+
+## Other lists
+
+DiskDB has its own list of disks, which it updates each time it starts. To add someone else's, name it in `/media/fat/diskdb.ini`, much like in `downloader.ini`:
+
+```ini
+[someones_disks]
+db_url = https://example.com/db.json
+```
+
+Everything appears in one menu, and added disks say which list they come from. To hide DiskDB's own list, add `[diskdb]` with `enabled = false`. Add only lists you trust: DiskDB checks that files arrive as the list describes, not what is on them.
 
 ## Good to know
 

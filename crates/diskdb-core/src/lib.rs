@@ -2,9 +2,12 @@
 pub mod db;
 pub mod http;
 pub mod install;
+pub mod memory;
 pub mod mount;
 pub mod names;
 pub mod progress;
+pub mod sources;
+pub mod speed;
 pub mod state;
 pub mod storage;
 

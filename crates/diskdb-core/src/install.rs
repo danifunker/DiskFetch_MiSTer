@@ -1,13 +1,15 @@
 //! Planning and carrying out an install.
 use crate::db::{Core, Download, Kind, Package};
+use crate::memory::{self, Memory};
 use crate::progress::{human, Phase, Progress};
 use crate::state::{Install, InstalledFile, State};
 use crate::storage::{free_space, Storage};
-use crate::{http, names};
+use crate::{http, names, speed};
 use anyhow::{bail, Context, Result};
 use std::fs::File;
 use std::io::{BufReader, Read, Write};
 use std::path::{Path, PathBuf};
+use std::time::Instant;
 
 /// Left free so a full card doesn't break the core's own saves.
 const MARGIN: u64 = 32 << 20;
@@ -23,12 +25,15 @@ pub struct Plan {
     pub files: Vec<InstalledFile>,
     replace: bool,
     fat32: bool,
+    memory: Option<Memory>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Space {
     pub download: u64,
     pub installed: u64,
+    /// Everything that gets written to the drive, which is what takes the time.
+    pub written: u64,
     /// Most space used at any moment, including the margin.
     pub peak: u64,
     pub free: u64,
@@ -101,7 +106,7 @@ impl Plan {
             names::validate(&out)?;
             files.push(InstalledFile { name: out, slot: f.slot.clone() });
         }
-        Ok(Plan { package: package.id.clone(), core: core.folder.clone(), dir, downloads, files, replace: false, fat32: false })
+        Ok(Plan { package: package.id.clone(), core: core.folder.clone(), dir, downloads, files, replace: false, fat32: false, memory: memory::detect() })
     }
 
     fn check_file_sizes(&self) -> Result<()> {
@@ -110,6 +115,17 @@ impl Plan {
             bail!("This drive is FAT32, which can't hold files of 4 GB or more. Use an exFAT drive.");
         }
         Ok(())
+    }
+
+    pub fn with_memory(mut self, memory: Option<Memory>) -> Plan {
+        self.memory = memory;
+        self
+    }
+
+    /// Where to keep this zip in memory, if it fits. One already started on the drive stays there.
+    fn in_memory(&self, d: &Download) -> Option<PathBuf> {
+        let m = self.memory.as_ref()?;
+        (d.zip && d.size <= m.limit && !self.part(d).exists()).then(|| m.dir.join(format!("{}.part", d.sha1.to_lowercase())))
     }
 
     fn work_dir(&self) -> PathBuf {
@@ -121,17 +137,21 @@ impl Plan {
     }
 
     pub fn space(&self) -> Result<Space> {
-        let (mut kept, mut peak, mut partial) = (0, 0, 0);
+        let (mut kept, mut peak, mut partial, mut written) = (0, 0, 0, 0);
         for d in &self.downloads {
             let out: u64 = d.files.iter().map(|f| f.size).sum();
             // The zip and what comes out of it exist together until extraction succeeds.
-            peak = peak.max(kept + d.size + if d.zip { out } else { 0 });
+            let zip = if d.zip && self.in_memory(d).is_none() { d.size } else { 0 };
+            peak = peak.max(kept + zip + out);
             kept += out;
-            partial += self.part(d).metadata().map(|m| m.len()).unwrap_or(0).min(d.size);
+            let have = self.part(d).metadata().map(|m| m.len()).unwrap_or(0).min(d.size);
+            partial += have;
+            written += (zip + out).saturating_sub(have);
         }
         Ok(Space {
             download: self.downloads.iter().map(|d| d.size).sum::<u64>() - partial,
             installed: kept,
+            written,
             peak: peak.saturating_sub(partial) + MARGIN,
             free: free_space(&self.dir)?,
         })
@@ -146,7 +166,10 @@ impl Plan {
         std::fs::create_dir_all(self.work_dir()).with_context(|| format!("Can't create {}", self.dir.display()))?;
 
         let mut staged: Vec<(PathBuf, PathBuf)> = Vec::new();
-        let result = self.fetch_all(agent, progress, &mut staged);
+        let result = self.fetch_all(storage, agent, progress, &mut staged);
+        if let Some(m) = &self.memory {
+            let _ = std::fs::remove_dir_all(&m.dir);
+        }
         if let Err(e) = result {
             // Keep partial downloads so the next try resumes; drop half-made images.
             for (tmp, _) in &staged {
@@ -176,19 +199,32 @@ impl Plan {
         Ok(install)
     }
 
-    fn fetch_all(&self, agent: &ureq::Agent, progress: &Progress, staged: &mut Vec<(PathBuf, PathBuf)>) -> Result<()> {
+    fn fetch_all(&self, storage: &Storage, agent: &ureq::Agent, progress: &Progress, staged: &mut Vec<(PathBuf, PathBuf)>) -> Result<()> {
         let mut names = self.files.iter();
         for d in &self.downloads {
-            let part = self.part(d);
+            let memory = self.in_memory(d);
+            let part = memory.clone().unwrap_or_else(|| self.part(d));
+            if let Some(dir) = memory.as_ref().and_then(|p| p.parent()) {
+                // Whatever an earlier run left behind is only taking up memory.
+                let _ = std::fs::remove_dir_all(dir);
+                std::fs::create_dir_all(dir)?;
+            }
             let outs: Vec<PathBuf> = names.by_ref().take(d.files.len()).map(|f| self.dir.join(&f.name)).collect();
             let label = d.urls.first().and_then(|u| u.rsplit('/').next()).unwrap_or("file").replace("%20", " ");
-            http::download(agent, &d.urls, d.size, &d.sha1, &part, &label, progress)?;
+            if let Err(e) = http::download(agent, &d.urls, d.size, &d.sha1, &part, &label, progress) {
+                if memory.is_some() {
+                    let _ = keep(&part, &self.part(d), &label, progress);
+                }
+                return Err(e);
+            }
             for (i, (f, out)) in d.files.iter().zip(&outs).enumerate() {
                 let tmp = self.work_dir().join(format!("{}.{i}.new", d.sha1.to_lowercase()));
                 staged.push((tmp.clone(), out.clone()));
                 if d.zip {
                     let shown = out.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                    let start = Instant::now();
                     extract(&part, &f.member, f.size, &tmp, &shown, progress)?;
+                    speed::learn(storage, &self.dir, f.size, start.elapsed());
                 } else {
                     std::fs::rename(&part, &tmp)?;
                 }
@@ -199,6 +235,34 @@ impl Plan {
         }
         Ok(())
     }
+}
+
+/// Moves an unfinished download from memory to the drive, so it can be continued another day.
+fn keep(from: &Path, to: &Path, label: &str, progress: &Progress) -> Result<()> {
+    let size = from.metadata()?.len();
+    if size == 0 {
+        return Ok(());
+    }
+    progress.start(Phase::Saving, label, 0, size);
+    let (mut src, mut dst) = (File::open(from)?, File::create(to)?);
+    let mut buf = vec![0u8; 1 << 20];
+    let copied = (|| -> Result<bool> {
+        loop {
+            if progress.discarded() {
+                return Ok(false);
+            }
+            let n = src.read(&mut buf)?;
+            if n == 0 {
+                return Ok(true);
+            }
+            dst.write_all(&buf[..n])?;
+            progress.add(n as u64);
+        }
+    })();
+    if !matches!(copied, Ok(true)) {
+        std::fs::remove_file(to)?;
+    }
+    copied.map(|_| ())
 }
 
 fn extract(zip: &Path, member: &str, size: u64, out: &Path, label: &str, progress: &Progress) -> Result<()> {

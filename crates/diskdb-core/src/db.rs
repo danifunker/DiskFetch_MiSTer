@@ -76,6 +76,9 @@ pub struct Package {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
     pub cores: Vec<String>,
+    /// The added database this came from; nothing for DiskDB's own.
+    #[serde(skip)]
+    pub source: Option<String>,
     pub downloads: Vec<Download>,
 }
 
@@ -118,7 +121,15 @@ impl Db {
         if db.v != FORMAT {
             bail!("The database needs a newer version of DiskDB");
         }
+        // Folders and names end up in paths, and databases can come from anyone.
+        for c in &db.cores {
+            crate::names::validate(&c.folder)?;
+            crate::names::validate(c.core_name())?;
+        }
         for p in &db.packages {
+            if p.id.is_empty() || p.id.contains('/') {
+                bail!("Bad package id {:?}", p.id);
+            }
             for d in &p.downloads {
                 // The hash names the partial-download file, so it must be safe as a filename.
                 if d.sha1.len() != 40 || !d.sha1.bytes().all(|b| b.is_ascii_hexdigit()) {
@@ -131,6 +142,35 @@ impl Db {
         }
         Ok(db)
     }
+    /// Adds another database. Its ids get `source/` in front, so two lists can use the same one.
+    /// For a core both describe, the first description with slots wins.
+    pub fn join(&mut self, other: Db, source: Option<&str>) {
+        for c in other.cores {
+            match self.cores.iter_mut().find(|k| k.folder.eq_ignore_ascii_case(&c.folder)) {
+                Some(k) if k.slots.is_empty() => *k = Core { folder: k.folder.clone(), ..c },
+                Some(_) => {}
+                None => self.cores.push(c),
+            }
+        }
+        for mut p in other.packages {
+            // Spell cores as we do, and drop any that can't take these files.
+            p.cores = p
+                .cores
+                .iter()
+                .filter_map(|f| self.core(f))
+                .filter(|c| p.files().all(|f| c.slots.contains_key(&f.slot)))
+                .map(|c| c.folder.clone())
+                .collect();
+            if let Some(s) = source {
+                p.id = format!("{s}/{}", p.id);
+                p.source = Some(s.into());
+            }
+            if !p.cores.is_empty() {
+                self.packages.push(p);
+            }
+        }
+    }
+
     pub fn core(&self, folder: &str) -> Option<&Core> {
         self.cores.iter().find(|c| c.folder.eq_ignore_ascii_case(folder))
     }

@@ -6,7 +6,7 @@ use diskdb_core::install::{self, Plan, Space};
 use diskdb_core::progress::{human, Progress, RateMeter};
 use diskdb_core::state::{Install, State};
 use diskdb_core::storage::{free_space, Storage};
-use diskdb_core::{mount, names, Cancelled};
+use diskdb_core::{mount, names, speed, Cancelled};
 use ratatui::crossterm::event::KeyCode;
 use std::sync::{mpsc, Arc};
 use std::time::Instant;
@@ -140,7 +140,7 @@ impl App {
                 action: Action::Mount(install),
             }),
             Err(e) if e.is::<Cancelled>() => {
-                self.message("Stopped", vec!["What was downloaded so far is kept.".into(), "Start it again to continue.".into()])
+                self.message("Stopped", vec!["Start it again to continue where it stopped.".into()])
             }
             Err(e) => self.error(e),
         }
@@ -332,6 +332,7 @@ impl App {
         let mut lines: Vec<String> = plan.files.iter().map(|f| f.name.clone()).collect();
         lines.extend([String::new(), format!("Save to:    {drive}")]);
         lines.extend(space_lines(&space));
+        lines.extend(self.time_line(&space, &plan.dir));
         if !space.fits() {
             lines.extend([String::new(), format!("Free up {} and try again.", human(space.peak - space.free))]);
             return self.message("Not enough space", lines);
@@ -354,18 +355,24 @@ impl App {
         });
     }
 
+    fn time_line(&self, space: &Space, dir: &std::path::Path) -> Option<String> {
+        let rate = speed::expected(&self.storage, dir)?;
+        Some(format!("Takes:      {}, if the download keeps up", speed::about(space.written, rate)))
+    }
+
     fn copy_action(&mut self, install: Install, sel: usize) {
         match sel {
             0 => self.perform(Action::Mount(install)),
             1 => {
                 let made = Plan::reset(self.core(&install.core), self.package(&install.package), &self.storage, &install)
-                    .and_then(|p| p.space());
-                let space = match made {
-                    Ok(s) => s,
+                    .and_then(|p| Ok((p.space()?, p.dir)));
+                let (space, dir) = match made {
+                    Ok(x) => x,
                     Err(e) => return self.error(e),
                 };
                 let mut lines = vec![install.title().to_string(), String::new()];
                 lines.extend(space_lines(&space));
+                lines.extend(self.time_line(&space, &dir));
                 if !space.fits() {
                     return self.message("Not enough space", lines);
                 }

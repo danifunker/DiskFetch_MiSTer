@@ -17,6 +17,8 @@ pub enum Mood {
     IgnoresRanges,
     /// Turns away the first few requests, as a busy archive.org does.
     Busy,
+    /// Sends half of what was asked, slowly drops the line, and does so every time.
+    Stalls,
 }
 
 type Files = Arc<Mutex<HashMap<String, (Vec<u8>, Mood)>>>;
@@ -74,6 +76,9 @@ pub fn serve() -> Server {
             let _ = write!(s, "HTTP/1.1 {head}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len());
             let mut send = body.len();
             if mood == Mood::Drops && drops.fetch_add(1, SeqCst) < 2 {
+                send /= 2;
+            }
+            if mood == Mood::Stalls {
                 send /= 2;
             }
             let _ = s.write_all(&body[..send]);
@@ -171,6 +176,7 @@ pub fn world(drives: &[&str]) -> World {
         description: "A test disk.".into(),
         notes: None,
         cores: cores.iter().map(|c| c.to_string()).collect(),
+        source: None,
         downloads,
     };
     let db = Db {

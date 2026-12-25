@@ -1,5 +1,6 @@
 mod support;
 use diskdb_core::install::{remove, suggest_name, typed_stem, Plan};
+use diskdb_core::memory::Memory;
 use diskdb_core::progress::Progress;
 use diskdb_core::state::{Install, State};
 use diskdb_core::storage::Storage;
@@ -182,9 +183,14 @@ fn space_counts_zip_and_contents_together() {
     let w = world(&["fat"]);
     let s = Storage::detect(&w.root());
     let p = w.db.package("os").unwrap();
-    let sp = Plan::new(w.db.core("Alpha").unwrap(), p, &s, 0, None).unwrap().space().unwrap();
+    let plan = Plan::new(w.db.core("Alpha").unwrap(), p, &s, 0, None).unwrap().with_memory(None);
+    let sp = plan.space().unwrap();
     assert_eq!(sp.peak, p.download_size() + p.installed_size() + (32 << 20));
+    assert_eq!(sp.written, p.download_size() + p.installed_size());
     assert!(sp.fits());
+    // In memory, the zip costs the drive neither space nor time.
+    let sp = plan.with_memory(Some(Memory { dir: w.path("ram"), limit: 1 << 30 })).space().unwrap();
+    assert_eq!((sp.peak, sp.written), (p.installed_size() + (32 << 20), p.installed_size()));
 }
 
 #[test]
@@ -213,4 +219,81 @@ fn tapes_are_left_for_the_cores_menu_and_usb_boot_is_refused() {
     fs::create_dir_all(w.path("media/fat/config")).unwrap();
     fs::write(w.path("media/fat/config/device.bin"), 1u32.to_le_bytes()).unwrap();
     assert!(mount::mount(&s, w.db.core("Alpha").unwrap(), &i).is_err());
+}
+
+#[test]
+fn zips_in_memory_install_leave_nothing_and_can_be_continued() {
+    let w = world(&["fat"]);
+    let s = Storage::detect(&w.root());
+    let (core, p) = (w.db.core("Alpha").unwrap(), w.db.package("os").unwrap());
+    let ram = |limit| Some(Memory { dir: w.path("ram"), limit });
+    let plan = |limit| Plan::new(core, p, &s, 0, None).unwrap().with_memory(ram(limit));
+    let part = s.target(0, "ALPHA").join(".diskdb").join(format!("{}.part", p.downloads[0].sha1));
+
+    // Every try fails after some data: what arrived must end up on the drive.
+    w.server.files.lock().unwrap().get_mut("os.zip").unwrap().1 = Mood::Stalls;
+    let progress = Progress::default();
+    std::thread::scope(|t| {
+        let job = t.spawn(|| plan(1 << 30).run(&s, &http::agent(), &progress));
+        while progress.snapshot().2 < 10_000 {
+            std::thread::yield_now();
+        }
+        progress.cancel();
+        assert!(job.join().unwrap().unwrap_err().is::<Cancelled>());
+    });
+    let kept = fs::read(&part).unwrap();
+    assert!(kept.len() >= 10_000 && w.server.files.lock().unwrap()["os.zip"].0.starts_with(&kept));
+    assert!(!w.path("ram").exists());
+
+    // Continuing uses that, then a fresh copy goes through memory.
+    w.set_mood(Mood::Good);
+    plan(1 << 30).run(&s, &http::agent(), &Progress::default()).unwrap();
+    assert!(w.server.log.lock().unwrap().iter().any(|r| r.starts_with(&format!("bytes={}-", kept.len()))));
+    let copy = Plan::new(core, p, &s, 0, Some("copy")).unwrap().with_memory(ram(1 << 30));
+    copy.run(&s, &http::agent(), &Progress::default()).unwrap();
+    let dir = s.target(0, "ALPHA");
+    assert!(fs::read(dir.join("copy.img")).unwrap() == w.disk && !w.path("ram").exists() && !dir.join(".diskdb").exists());
+
+    // Too big for memory: on the drive, as before.
+    let sp = Plan::new(core, p, &s, 0, Some("c")).unwrap().with_memory(ram(10)).space().unwrap();
+    assert_eq!(sp.written, p.download_size() + p.installed_size());
+}
+
+#[test]
+fn several_databases_join_and_survive_each_others_trouble() {
+    use diskdb_core::sources::{load, read, Source};
+    let w = world(&["fat"]);
+    let s = Storage::detect(&w.root());
+    let main = serde_json::to_string(&w.db).unwrap();
+    // Another list: same id as ours, a core we know in other letters, one it adds, and one with no such slot.
+    let mut other = w.db.clone();
+    other.packages.truncate(1);
+    other.packages[0].cores = vec!["ALPHA".into(), "New".into(), "Empty2".into()];
+    other.cores[1].core_name = Some("HIJACKED".into());
+    other.cores[2].folder = "New".into();
+    other.cores[0].folder = "Empty2".into();
+    other.cores[0].slots.clear();
+    let mut evil = w.db.clone();
+    evil.cores[0].core_name = Some("../../linux".into());
+    let put = |n: &str, t: String| w.server.files.lock().unwrap().insert(n.into(), (t.into_bytes(), Mood::Good));
+    put("main.json", main.clone());
+    put("other.json", serde_json::to_string(&other).unwrap());
+    put("evil.json", serde_json::to_string(&evil).unwrap());
+    let u = |n: &str| format!("{}/{n}", w.server.url);
+    let ini = format!("[bob]\ndb_url = {}\n[evil]\ndb_url = {}\n", u("other.json"), u("evil.json"));
+    fs::write(w.path("media/fat/diskdb.ini"), ini).unwrap();
+    let sources = read(&s, &u("main.json")).unwrap();
+    let get = |list: &[Source]| load(&s, &http::agent(), list, "", std::time::Duration::from_secs(5)).unwrap();
+
+    let (db, note) = get(&sources);
+    assert_eq!(note.unwrap(), "Couldn't load evil");
+    assert_eq!(db.packages.len(), w.db.packages.len() + 1);
+    let p = db.package("bob/os").unwrap();
+    assert_eq!((p.cores.clone(), p.source.as_deref()), (vec!["Alpha".to_string(), "New".into()], Some("bob")));
+    assert_eq!(db.core("Alpha").unwrap().core_name(), "ALPHA", "an added list can't redefine a core");
+
+    // Bob goes offline: his disks stay, as last seen.
+    w.server.files.lock().unwrap().remove("other.json");
+    let (db, note) = get(&sources);
+    assert!(db.package("bob/os").is_some() && note.unwrap().starts_with("Couldn't update bob"));
 }

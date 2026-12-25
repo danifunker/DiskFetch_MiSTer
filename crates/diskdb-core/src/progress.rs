@@ -10,6 +10,8 @@ pub enum Phase {
     Downloading,
     Verifying,
     Extracting,
+    /// Moving an unfinished download from memory to the drive.
+    Saving,
 }
 
 /// Written by the worker, read by the menu.
@@ -19,6 +21,7 @@ pub struct Progress {
     done: AtomicU64,
     total: AtomicU64,
     cancel: AtomicBool,
+    discard: AtomicBool,
 }
 
 impl Progress {
@@ -35,8 +38,14 @@ impl Progress {
         let step = self.step.lock().unwrap();
         (step.0, step.1.clone(), self.done.load(Relaxed), self.total.load(Relaxed))
     }
+    /// The first call stops the work; a second also gives up on keeping the partial download.
     pub fn cancel(&self) {
-        self.cancel.store(true, Relaxed);
+        if self.cancel.swap(true, Relaxed) {
+            self.discard.store(true, Relaxed);
+        }
+    }
+    pub fn discarded(&self) -> bool {
+        self.discard.load(Relaxed)
     }
     pub fn cancelled(&self) -> bool {
         self.cancel.load(Relaxed)

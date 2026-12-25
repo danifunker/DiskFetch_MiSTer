@@ -65,6 +65,7 @@ fn download_mount_copy_reset_remove() {
     sees(&a, "Hard disk + NVRAM");
     press(&mut a, &[Enter]);
     sees(&a, "Needs free:");
+    sees(&a, "Takes:      under a minute");
     press(&mut a, &[Enter]);
     finish(&mut a);
     sees(&a, "Load it the next time the core starts?");

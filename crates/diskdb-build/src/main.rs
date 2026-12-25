@@ -279,6 +279,7 @@ fn build_package(agent: &ureq::Agent, src: &PackageSrc, items: &HashMap<String, 
         description: src.description.clone(),
         notes: src.notes.clone(),
         cores: src.cores.clone(),
+        source: None,
         downloads,
     })
 }
