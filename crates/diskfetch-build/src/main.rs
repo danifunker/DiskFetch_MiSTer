@@ -100,6 +100,18 @@ fn main() -> Result<()> {
     }
 }
 
+/// Servers have bad moments; a scheduled build shouldn't fail because of one.
+fn patiently<T>(mut get: impl FnMut() -> Result<T>) -> Result<T> {
+    for wait in [2, 5, 15] {
+        match get() {
+            Ok(t) => return Ok(t),
+            Err(e) => eprintln!("Trying again in {wait} s: {e:#}"),
+        }
+        std::thread::sleep(std::time::Duration::from_secs(wait));
+    }
+    get()
+}
+
 fn parse_wiki(text: &str) -> Result<Vec<WikiCore>> {
     let section = text.split("## Computers").nth(1).context("The wiki has no Computers section")?;
     let section = section.split("\n## ").next().unwrap_or(section);
@@ -120,7 +132,7 @@ fn parse_wiki(text: &str) -> Result<Vec<WikiCore>> {
 }
 
 fn cores(root: &Path) -> Result<()> {
-    let list = parse_wiki(&http::get_text(&http::agent(), WIKI)?)?;
+    let list = parse_wiki(&patiently(|| http::get_text(&http::agent(), WIKI))?)?;
     // A reworked wiki page should fail loudly, not empty everyone's menu.
     ensure!(list.len() >= 80, "Only {} cores found; has the wiki layout changed?", list.len());
     std::fs::write(root.join("cores.json"), serde_json::to_string_pretty(&list)? + "\n")?;
@@ -167,7 +179,10 @@ fn resolve_cores(src: &PackageSrc, groups: &Groups) -> Result<Vec<String>> {
 type ItemFiles = HashMap<String, (u64, String)>;
 
 fn item_files(agent: &ureq::Agent, item: &str) -> Result<ItemFiles> {
-    let v: serde_json::Value = serde_json::from_str(&http::get_text(agent, &format!("https://archive.org/metadata/{item}"))?)?;
+    let v: serde_json::Value = {
+        let url = format!("https://archive.org/metadata/{item}");
+        serde_json::from_str(&patiently(|| http::get_text(agent, &url))?)?
+    };
     let files = v["files"].as_array().with_context(|| format!("archive.org has no item {item}"))?;
     Ok(files
         .iter()
@@ -395,10 +410,13 @@ fn db(root: &Path) -> Result<()> {
         nvram.insert(o.folder, NvramRule { sizes: o.nvram_sizes, needed: o.needs_nvram });
         core.slots = o.slots;
         if let Some(url) = o.default_nvram {
-            let r = agent.get(&url).call()?;
-            ensure!(r.status().as_u16() == 200, "{url}: {}", r.status());
-            let mut data = Vec::new();
-            r.into_body().into_reader().take(1 << 20).read_to_end(&mut data)?;
+            let data = patiently(|| {
+                let r = agent.get(&url).call()?;
+                ensure!(r.status().as_u16() == 200, "{url}: {}", r.status());
+                let mut data = Vec::new();
+                r.into_body().into_reader().take(1 << 20).read_to_end(&mut data)?;
+                Ok(data)
+            })?;
             let size = data.len() as u64;
             let file = DbFile { member: String::new(), name: basename(&url), size, slot: "nvram".into() };
             core.default_nvram =
