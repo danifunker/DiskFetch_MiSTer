@@ -76,7 +76,7 @@ pub struct Package {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub notes: Option<String>,
     pub cores: Vec<String>,
-    /// The added database this came from; nothing for DiskDB's own.
+    /// The added database this came from; nothing for DiskDB.
     #[serde(skip)]
     pub source: Option<String>,
     /// How the main disk can be made bigger; nothing if it can't.
@@ -130,7 +130,7 @@ impl Db {
     pub fn parse(text: &str) -> Result<Db> {
         let db: Db = serde_json::from_str(text).context("The database file is not valid")?;
         if db.v != FORMAT {
-            bail!("The database needs a newer version of DiskDB");
+            bail!("The database needs a newer version of DiskFetch");
         }
         // Folders and names end up in paths, and databases can come from anyone.
         for c in &db.cores {

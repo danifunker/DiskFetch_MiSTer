@@ -1,10 +1,10 @@
 //! Drives the menu with key presses against a fake SD card and web server.
-#[path = "../../diskdb-core/tests/support/mod.rs"]
+#[path = "../../diskfetch-core/tests/support/mod.rs"]
 mod support;
 use crate::app::App;
 use crate::ui;
-use diskdb_core::storage::Storage;
-use diskdb_core::{http, mount};
+use diskfetch_core::storage::Storage;
+use diskfetch_core::{http, mount};
 use ratatui::backend::TestBackend;
 use ratatui::crossterm::event::KeyCode::{self, *};
 use ratatui::Terminal;

@@ -48,7 +48,7 @@ pub fn mount(storage: &Storage, core: &Core, install: &Install) -> Result<Mounte
     Ok(out)
 }
 
-/// The settings of another disk DiskDB installed would confuse this one, so stop loading them.
+/// The settings of another disk DiskFetch installed would confuse this one, so stop loading them.
 /// A file the user chose is left alone.
 fn forget_nvram(storage: &Storage, core: &Core, install: &Install) -> Result<()> {
     let state = crate::state::State::load(storage)?;

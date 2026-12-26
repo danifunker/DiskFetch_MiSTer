@@ -1,12 +1,12 @@
 //! Menu state and key handling. Drawing is in `ui.rs`; nothing here touches the terminal.
 use anyhow::Result;
-use diskdb_core::db::{Core, Db, Package};
-use diskdb_core::http::Agent;
-use diskdb_core::install::{self, Plan, Space};
-use diskdb_core::progress::{human, Progress, RateMeter};
-use diskdb_core::state::{Install, State};
-use diskdb_core::storage::{free_space, Storage};
-use diskdb_core::{mount, names, resize, speed, Cancelled};
+use diskfetch_core::db::{Core, Db, Package};
+use diskfetch_core::http::Agent;
+use diskfetch_core::install::{self, Plan, Space};
+use diskfetch_core::progress::{human, Progress, RateMeter};
+use diskfetch_core::state::{Install, State};
+use diskfetch_core::storage::{free_space, Storage};
+use diskfetch_core::{mount, names, resize, speed, Cancelled};
 use ratatui::crossterm::event::KeyCode;
 use std::sync::{mpsc, Arc};
 use std::time::Instant;

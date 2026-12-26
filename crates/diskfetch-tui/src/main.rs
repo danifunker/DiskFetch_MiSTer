@@ -1,4 +1,4 @@
-//! DiskDB: a menu for downloading disk images on a MiSTer.
+//! DiskFetch: a menu for downloading disk images on a MiSTer.
 mod app;
 #[cfg(test)]
 mod tests;
@@ -6,34 +6,34 @@ mod ui;
 
 use anyhow::{bail, Context, Result};
 use app::App;
-use diskdb_core::db::Db;
-use diskdb_core::install::Plan;
-use diskdb_core::progress::{human, Progress, RateMeter};
-use diskdb_core::storage::Storage;
-use diskdb_core::{http, mount, sources};
+use diskfetch_core::db::Db;
+use diskfetch_core::install::Plan;
+use diskfetch_core::progress::{human, Progress, RateMeter};
+use diskfetch_core::storage::Storage;
+use diskfetch_core::{http, mount, sources};
 use ratatui::crossterm::event::{self, Event, KeyEventKind};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const DB_URL: &str = "https://raw.githubusercontent.com/danifunker/DiskDB_Database/main/db.json";
+const DB_URL: &str = "https://raw.githubusercontent.com/danifunker/DiskDB_MiSTer/main/db.json";
 
-const HELP: &str = "DiskDB - disk images for MiSTer cores
+const HELP: &str = "DiskFetch - disk images for MiSTer cores
 
-  diskdb                      open the menu
-  diskdb list [CORE]          list cores with downloads, or one core's packages
-  diskdb install PACKAGE      download without the menu
+  diskfetch                      open the menu
+  diskfetch list [CORE]          list cores with downloads, or one core's packages
+  diskfetch install PACKAGE      download without the menu
       --core CORE             needed when a package suits several cores
-      --drive N               drive number from `diskdb drives` (default: where the core looks now)
+      --drive N               drive number from `diskfetch drives` (default: where the core looks now)
       --name NAME             save under another name
       --size SIZE             make the disk bigger, for example 500M, if it can be
       --mount                 load it the next time the core starts
-  diskdb drives               list drives and free space
+  diskfetch drives               list drives and free space
 
   --root DIR                  use DIR in place of / (for testing)
   --db FILE                   use a local database file
 
-Add other people's lists in /media/fat/diskdb.ini:
+Add other people's lists in /media/fat/diskfetch.ini:
   [a_name]
   db_url = https://address/of/db.json";
 
@@ -48,7 +48,7 @@ fn main() -> Result<()> {
                 return Ok(());
             }
             "-V" | "--version" => {
-                println!("diskdb {}", env!("CARGO_PKG_VERSION"));
+                println!("diskfetch {}", env!("CARGO_PKG_VERSION"));
                 return Ok(());
             }
             "--mount" => {
@@ -71,7 +71,7 @@ fn main() -> Result<()> {
     let words: Vec<&str> = words.iter().map(String::as_str).collect();
     if words == ["drives"] {
         for (i, d) in storage.drives.iter().enumerate() {
-            println!("{i}  {:<16} {:>9} free  {}", d.label, human(diskdb_core::storage::free_space(&d.path)?), d.path.display());
+            println!("{i}  {:<16} {:>9} free  {}", d.label, human(diskfetch_core::storage::free_space(&d.path)?), d.path.display());
         }
         return Ok(());
     }
@@ -132,14 +132,14 @@ fn install(
     let hidden = storage.hidden_by_move(core.core_name(), drive);
     if !hidden.is_empty() {
         println!("Copying {} ROM files, because {} will now look on that drive", hidden.len(), core.name);
-        diskdb_core::install::copy_hidden(&hidden, &storage.target(drive, core.core_name()))?;
+        diskfetch_core::install::copy_hidden(&hidden, &storage.target(drive, core.core_name()))?;
     }
-    let name = opts.get("--name").map(|n| diskdb_core::install::typed_stem(package, n));
-    let size = opts.get("--size").map(|s| diskdb_core::resize::parse(s)).transpose()?;
+    let name = opts.get("--name").map(|n| diskfetch_core::install::typed_stem(package, n));
+    let size = opts.get("--size").map(|s| diskfetch_core::resize::parse(s)).transpose()?;
     let plan = Plan::new(core, package, storage, drive, name.as_deref())?.with_size(package, size)?;
     let space = plan.space()?;
-    if let Some(rate) = diskdb_core::speed::expected(storage, &plan.dir) {
-        println!("Takes {}, if the download keeps up", diskdb_core::speed::about(space.written, rate));
+    if let Some(rate) = diskfetch_core::speed::expected(storage, &plan.dir) {
+        println!("Takes {}, if the download keeps up", diskfetch_core::speed::about(space.written, rate));
     }
     let progress = Arc::new(Progress::default());
     let done = std::thread::scope(|s| {

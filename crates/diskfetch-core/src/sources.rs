@@ -1,4 +1,4 @@
-//! The databases to show, from `/media/fat/diskdb.ini`.
+//! The databases to show, from `/media/fat/diskfetch.ini`.
 //!
 //! The file is optional and looks like Downloader's:
 //!
@@ -7,7 +7,7 @@
 //! db_url = https://example.com/db.json
 //! ```
 //!
-//! DiskDB's own list is always there too, unless `[diskdb]` says `enabled = false`.
+//! The DiskDB list is always there too, unless `[diskdb]` says `enabled = false`.
 use crate::db::Db;
 use crate::state::write_atomic;
 use crate::storage::Storage;
@@ -17,7 +17,7 @@ use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-/// Section name of DiskDB's own list. Its packages keep their plain ids.
+/// Section name of the DiskDB list, the one DiskFetch comes with. Its packages keep their plain ids.
 pub const MAIN: &str = "diskdb";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub struct Source {
 }
 
 pub fn read(storage: &Storage, main_url: &str) -> Result<Vec<Source>> {
-    let path = storage.fat().join("diskdb.ini");
+    let path = storage.fat().join("diskfetch.ini");
     match std::fs::read_to_string(&path) {
         Ok(t) => parse(&t, main_url).with_context(|| format!("There's a mistake in {}", path.display())),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => parse("", main_url),

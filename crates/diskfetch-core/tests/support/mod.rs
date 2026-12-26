@@ -1,6 +1,6 @@
 //! A small web server that can misbehave, and a fake SD card.
 #![allow(dead_code)]
-use diskdb_core::db::*;
+use diskfetch_core::db::*;
 use sha1::{Digest, Sha1};
 use std::collections::{BTreeMap, HashMap};
 use std::io::{BufRead, BufReader, Cursor, Write};
@@ -89,7 +89,7 @@ pub fn serve() -> Server {
 }
 
 pub fn sha1(d: &[u8]) -> String {
-    diskdb_core::http::hex(&Sha1::digest(d))
+    diskfetch_core::http::hex(&Sha1::digest(d))
 }
 
 /// Data that doesn't compress to nothing, so partial downloads are meaningful.

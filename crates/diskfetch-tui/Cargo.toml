@@ -1,16 +1,16 @@
 [package]
-name = "diskdb-tui"
+name = "diskfetch-tui"
 description = "Menu-driven disk image downloader for MiSTer FPGA"
 version.workspace = true
 edition.workspace = true
 repository.workspace = true
 
 [[bin]]
-name = "diskdb"
+name = "diskfetch"
 path = "src/main.rs"
 
 [dependencies]
-diskdb-core.workspace = true
+diskfetch-core.workspace = true
 anyhow.workspace = true
 ratatui = "0.30"
 

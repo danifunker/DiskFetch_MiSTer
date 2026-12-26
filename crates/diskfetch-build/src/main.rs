@@ -1,12 +1,12 @@
 //! Builds the database.
 //!
-//!   diskdb-build cores [FOLDER]   refresh cores.json from the MiSTer wiki
-//!   diskdb-build db [FOLDER]      build db.json from the other files and archive.org
+//!   diskfetch-build cores [FOLDER]   refresh cores.json from the MiSTer wiki
+//!   diskfetch-build db [FOLDER]      build db.json from the other files and archive.org
 //!
-//! FOLDER is a copy of the DiskDB_Database repository; `../DiskDB_Database` if left out.
+//! FOLDER is a copy of the DiskDB_MiSTer repository; `../DiskDB_MiSTer` if left out.
 use anyhow::{bail, ensure, Context, Result};
-use diskdb_core::db::{Core, Db, DbFile, Download, Package, Resize, Slot, FORMAT};
-use diskdb_core::{http, resize};
+use diskfetch_core::db::{Core, Db, DbFile, Download, Package, Resize, Slot, FORMAT};
+use diskfetch_core::{http, resize};
 use serde::{Deserialize, Serialize};
 use sha1::{Digest, Sha1};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -91,12 +91,12 @@ struct Member {
 }
 
 fn main() -> Result<()> {
-    let root = PathBuf::from(std::env::args().nth(2).unwrap_or_else(|| "../DiskDB_Database".into()));
+    let root = PathBuf::from(std::env::args().nth(2).unwrap_or_else(|| "../DiskDB_MiSTer".into()));
     ensure!(root.join("groups.yaml").is_file(), "{} isn't a DiskDB database folder", root.display());
     match std::env::args().nth(1).as_deref() {
         Some("cores") => cores(&root),
         Some("db") => db(&root),
-        _ => bail!("Usage: diskdb-build cores|db [FOLDER]"),
+        _ => bail!("Usage: diskfetch-build cores|db [FOLDER]"),
     }
 }
 

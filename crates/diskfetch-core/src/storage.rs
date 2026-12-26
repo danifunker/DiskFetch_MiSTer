@@ -78,9 +78,9 @@ impl Storage {
         self.root.join("media/fat")
     }
 
-    /// DiskDB's own folder, next to the other tools' settings.
+    /// DiskFetch's own folder, next to the other tools' settings.
     pub fn config_dir(&self) -> PathBuf {
-        self.fat().join("Scripts/.config/diskdb")
+        self.fat().join("Scripts/.config/diskfetch")
     }
 
     /// The folder Main will use for a core, if any exists yet.

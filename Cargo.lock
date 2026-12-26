@@ -448,11 +448,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskdb-build"
+name = "diskfetch-build"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "diskdb-core",
+ "diskfetch-core",
  "serde",
  "serde_json",
  "serde_yaml_ng",
@@ -462,7 +462,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskdb-core"
+name = "diskfetch-core"
 version = "0.1.0"
 dependencies = [
  "anyhow",
@@ -479,11 +479,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "diskdb-tui"
+name = "diskfetch-tui"
 version = "0.1.0"
 dependencies = [
  "anyhow",
- "diskdb-core",
+ "diskfetch-core",
  "ratatui",
  "serde_json",
  "sha1",

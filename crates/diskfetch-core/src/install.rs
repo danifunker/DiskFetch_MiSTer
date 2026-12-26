@@ -155,7 +155,7 @@ impl Plan {
     }
 
     fn work_dir(&self) -> PathBuf {
-        self.dir.join(".diskdb")
+        self.dir.join(".diskfetch")
     }
 
     fn part(&self, d: &Download) -> PathBuf {

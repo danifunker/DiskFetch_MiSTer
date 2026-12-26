@@ -48,7 +48,7 @@ impl std::error::Error for NoRanges {}
 
 pub fn agent() -> ureq::Agent {
     ureq::Agent::config_builder()
-        .user_agent(concat!("DiskDB_MiSTer/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("DiskFetch_MiSTer/", env!("CARGO_PKG_VERSION")))
         .timeout_connect(Some(Duration::from_secs(20)))
         .timeout_recv_response(Some(Duration::from_secs(40)))
         .timeout_recv_body(Some(CHUNK_TIMEOUT))

@@ -1,8 +1,8 @@
 //! Drawing. Sticks to 16 colours and characters the Linux console font has.
 use crate::app::{Action, App, Screen, KEYS, KEY_ACTIONS};
-use diskdb_core::install::contents;
-use diskdb_core::progress::{human, Phase};
-use diskdb_core::resize;
+use diskfetch_core::install::contents;
+use diskfetch_core::progress::{human, Phase};
+use diskfetch_core::resize;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
@@ -15,7 +15,7 @@ const BOLD: Style = Style::new().add_modifier(Modifier::BOLD);
 
 pub fn draw(f: &mut Frame, app: &App) {
     let [head, body, foot] = Layout::vertical([Constraint::Length(1), Constraint::Min(3), Constraint::Length(1)]).areas(f.area());
-    f.render_widget(Line::from(format!(" DiskDB  {}", title(app))).style(BOLD.fg(Color::Cyan)), head);
+    f.render_widget(Line::from(format!(" DiskFetch  {}", title(app))).style(BOLD.fg(Color::Cyan)), head);
     let mut help = "Up/Down: move   Enter: choose   Esc: back";
     match app.stack.last() {
         Some(Screen::Cores { sel }) => {

@@ -54,7 +54,7 @@ pub fn expected(storage: &Storage, path: &Path) -> Option<u64> {
 }
 
 fn probe(drive: &Path) -> Result<u64> {
-    let path = drive.join(".diskdb_speed");
+    let path = drive.join(".diskfetch_speed");
     let result = (|| -> Result<u64> {
         let start = Instant::now();
         let mut f = std::fs::File::create(&path)?;
@@ -87,7 +87,7 @@ mod tests {
         let s = Storage::detect(t.path());
         let dir = t.path().join("media/fat/games/X");
         assert!(expected(&s, &dir).unwrap() > 0);
-        assert!(!t.path().join("media/fat/.diskdb_speed").exists());
+        assert!(!t.path().join("media/fat/.diskfetch_speed").exists());
         learn(&s, &dir, 34 << 20, Duration::from_secs(10));
         assert_eq!(expected(&s, &dir).unwrap(), (34 << 20) / 10);
         learn(&s, &dir, 100, Duration::from_secs(1));

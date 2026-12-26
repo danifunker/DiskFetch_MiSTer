@@ -1,4 +1,4 @@
-//! Everything DiskDB does that isn't drawing a menu.
+//! Everything DiskFetch does that isn't drawing a menu.
 pub mod db;
 pub mod http;
 pub mod install;

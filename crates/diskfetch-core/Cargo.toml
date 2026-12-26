@@ -1,6 +1,6 @@
 [package]
-name = "diskdb-core"
-description = "Database, download, extraction and install logic for DiskDB"
+name = "diskfetch-core"
+description = "Database, download, extraction and install logic for DiskFetch"
 version.workspace = true
 edition.workspace = true
 repository.workspace = true

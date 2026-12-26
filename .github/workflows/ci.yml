@@ -29,20 +29,20 @@ jobs:
           targets: armv7-unknown-linux-gnueabihf
       - uses: Swatinem/rust-cache@v2
       - run: cargo install cross --git https://github.com/cross-rs/cross --locked
-      - run: cross build --release --locked -p diskdb-tui --target armv7-unknown-linux-gnueabihf
+      - run: cross build --release --locked -p diskfetch-tui --target armv7-unknown-linux-gnueabihf
       - uses: actions/checkout@v6
         with:
-          repository: danifunker/DiskDB_Database
+          repository: danifunker/DiskDB_MiSTer
           path: database
       - run: scripts/package.sh
         env:
-          DISKDB_DATABASE: database
+          DISKDB_FOLDER: database
       - uses: actions/upload-artifact@v4
         with:
-          name: DiskDB_MiSTer
-          path: dist/DiskDB_MiSTer.zip
+          name: DiskFetch_MiSTer
+          path: dist/DiskFetch_MiSTer.zip
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/DiskDB_MiSTer.zip --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/DiskFetch_MiSTer.zip --generate-notes

@@ -1,10 +1,10 @@
 mod support;
-use diskdb_core::install::{remove, suggest_name, typed_stem, Plan};
-use diskdb_core::memory::Memory;
-use diskdb_core::progress::Progress;
-use diskdb_core::state::{Install, State};
-use diskdb_core::storage::Storage;
-use diskdb_core::{http, mount, Cancelled};
+use diskfetch_core::install::{remove, suggest_name, typed_stem, Plan};
+use diskfetch_core::memory::Memory;
+use diskfetch_core::progress::Progress;
+use diskfetch_core::state::{Install, State};
+use diskfetch_core::storage::Storage;
+use diskfetch_core::{http, mount, Cancelled};
 use std::fs;
 use support::*;
 
@@ -130,7 +130,7 @@ fn copes_with_servers_that_ignore_ranges() {
     // A leftover partial file must not end up glued to the full answer.
     let s = Storage::detect(&w.root());
     let d = &w.db.package("os").unwrap().downloads[0];
-    let work = s.target(0, "ALPHA").join(".diskdb");
+    let work = s.target(0, "ALPHA").join(".diskfetch");
     fs::create_dir_all(&work).unwrap();
     let start = w.server.files.lock().unwrap()["os.zip"].0[..5000].to_vec();
     fs::write(work.join(format!("{}.part", d.sha1)), start).unwrap();
@@ -144,7 +144,7 @@ fn continues_partial_downloads_and_recovers_from_bad_ones() {
         let w = world(&["fat"]);
         let s = Storage::detect(&w.root());
         let p = w.db.package("os").unwrap();
-        let work = s.target(0, "ALPHA").join(".diskdb");
+        let work = s.target(0, "ALPHA").join(".diskfetch");
         fs::create_dir_all(&work).unwrap();
         let start = if good { w.server.files.lock().unwrap()["os.zip"].0[..5000].to_vec() } else { vec![0; 5000] };
         fs::write(work.join(format!("{}.part", p.downloads[0].sha1)), start).unwrap();
@@ -228,7 +228,7 @@ fn zips_in_memory_install_leave_nothing_and_can_be_continued() {
     let (core, p) = (w.db.core("Alpha").unwrap(), w.db.package("os").unwrap());
     let ram = |limit| Some(Memory { dir: w.path("ram"), limit });
     let plan = |limit| Plan::new(core, p, &s, 0, None).unwrap().with_memory(ram(limit));
-    let part = s.target(0, "ALPHA").join(".diskdb").join(format!("{}.part", p.downloads[0].sha1));
+    let part = s.target(0, "ALPHA").join(".diskfetch").join(format!("{}.part", p.downloads[0].sha1));
 
     // Every try fails after some data: what arrived must end up on the drive.
     w.server.files.lock().unwrap().get_mut("os.zip").unwrap().1 = Mood::Stalls;
@@ -252,7 +252,7 @@ fn zips_in_memory_install_leave_nothing_and_can_be_continued() {
     let copy = Plan::new(core, p, &s, 0, Some("copy")).unwrap().with_memory(ram(1 << 30));
     copy.run(&s, &http::agent(), &Progress::default()).unwrap();
     let dir = s.target(0, "ALPHA");
-    assert!(fs::read(dir.join("copy.img")).unwrap() == w.disk && !w.path("ram").exists() && !dir.join(".diskdb").exists());
+    assert!(fs::read(dir.join("copy.img")).unwrap() == w.disk && !w.path("ram").exists() && !dir.join(".diskfetch").exists());
 
     // Too big for memory: on the drive, as before.
     let sp = Plan::new(core, p, &s, 0, Some("c")).unwrap().with_memory(ram(10)).space().unwrap();
@@ -261,7 +261,7 @@ fn zips_in_memory_install_leave_nothing_and_can_be_continued() {
 
 #[test]
 fn several_databases_join_and_survive_each_others_trouble() {
-    use diskdb_core::sources::{load, read, Source};
+    use diskfetch_core::sources::{load, read, Source};
     let w = world(&["fat"]);
     let s = Storage::detect(&w.root());
     let main = serde_json::to_string(&w.db).unwrap();
@@ -281,7 +281,7 @@ fn several_databases_join_and_survive_each_others_trouble() {
     put("evil.json", serde_json::to_string(&evil).unwrap());
     let u = |n: &str| format!("{}/{n}", w.server.url);
     let ini = format!("[bob]\ndb_url = {}\n[evil]\ndb_url = {}\n", u("other.json"), u("evil.json"));
-    fs::write(w.path("media/fat/diskdb.ini"), ini).unwrap();
+    fs::write(w.path("media/fat/diskfetch.ini"), ini).unwrap();
     let sources = read(&s, &u("main.json")).unwrap();
     let get = |list: &[Source]| load(&s, &http::agent(), list, std::time::Duration::from_secs(5)).unwrap();
 
@@ -322,7 +322,7 @@ fn mac_disk(kind: &str) -> Vec<u8> {
 
 #[test]
 fn disks_can_be_made_bigger_in_memory_or_on_the_drive() {
-    use diskdb_core::db::Resize;
+    use diskfetch_core::db::Resize;
     use disk_core::filesystem::Filesystem;
     let size = 40 << 20;
     let disk = mac_disk("Apple_HFS");
@@ -358,7 +358,7 @@ fn disks_can_be_made_bigger_in_memory_or_on_the_drive() {
         let dir = fs2.list_directory(&root).unwrap().into_iter().find(|e| e.name == "System Folder").unwrap();
         let file = fs2.list_directory(&dir).unwrap().into_iter().find(|e| e.name == "Finder").unwrap();
         assert!(fs2.read_file(&file, 1 << 20).unwrap() == noise(200_000, 6));
-        assert!(!s.target(0, "SE30").join(".diskdb").exists() && !w.path("ram").exists());
+        assert!(!s.target(0, "SE30").join(".diskfetch").exists() && !w.path("ram").exists());
         // Resetting keeps the size that was chosen.
         assert_eq!(Plan::reset(core, p, &s, &i).unwrap().space().unwrap().installed, size + 512);
     }
@@ -375,7 +375,7 @@ fn disks_that_cant_grow_say_so_and_change_nothing() {
         (noise(100_000, 1), 1, "no Apple partition map"),
     ] {
         fs::write(&a, &disk).unwrap();
-        let e = diskdb_core::resize::grow(&a, &b, partition, 40 << 20).unwrap_err();
+        let e = diskfetch_core::resize::grow(&a, &b, partition, 40 << 20).unwrap_err();
         assert!(format!("{e:#}").contains(why), "{e:#}");
         assert!(fs::read(&a).unwrap() == disk);
     }
@@ -390,7 +390,7 @@ fn a_disk_without_nvram_doesnt_get_another_disks() {
     mount::mount(&s, core, &with).unwrap();
     assert!(mount::current(&s, core, "nvram").is_some());
     let mut without = with.clone();
-    without.files = vec![diskdb_core::state::InstalledFile { name: "other.img".into(), slot: "disk0".into() }];
+    without.files = vec![diskfetch_core::state::InstalledFile { name: "other.img".into(), slot: "disk0".into() }];
     mount::mount(&s, core, &without).unwrap();
     assert!(mount::current(&s, core, "nvram").is_none());
     // One the user picked stays.

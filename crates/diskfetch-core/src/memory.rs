@@ -24,7 +24,7 @@ fn detect_in(tmp: &Path, mounts: &str, meminfo: &str) -> Option<Memory> {
     let kb: u64 = meminfo.lines().find_map(|l| l.strip_prefix("MemAvailable:"))?.split_whitespace().next()?.parse().ok()?;
     // Leave half for MiSTer itself, and some of /tmp for others.
     let room = crate::storage::free_space(tmp).ok()?.saturating_sub(16 << 20);
-    Some(Memory { dir: tmp.join("diskdb"), limit: (kb * 1024 / 2).min(room) })
+    Some(Memory { dir: tmp.join("diskfetch"), limit: (kb * 1024 / 2).min(room) })
 }
 
 #[cfg(test)]

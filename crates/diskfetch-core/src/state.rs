@@ -1,4 +1,4 @@
-//! What DiskDB installed. Disks change once booted, so this record, not a hash, is the truth.
+//! What DiskFetch installed. Disks change once booted, so this record, not a hash, is the truth.
 use crate::storage::Storage;
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
