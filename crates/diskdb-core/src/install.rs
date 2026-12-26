@@ -4,7 +4,7 @@ use crate::memory::{self, Memory};
 use crate::progress::{human, Phase, Progress};
 use crate::state::{Install, InstalledFile, State};
 use crate::storage::{free_space, Storage};
-use crate::{http, names, speed};
+use crate::{http, names, resize, speed};
 use anyhow::{bail, Context, Result};
 use std::fs::File;
 use std::io::{BufReader, Read, Write};
@@ -26,6 +26,8 @@ pub struct Plan {
     replace: bool,
     fat32: bool,
     memory: Option<Memory>,
+    /// Partition and new size for the main disk.
+    grow: Option<(u32, u64)>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -74,8 +76,30 @@ impl Plan {
         }
         plan.replace = true;
         plan.fat32 = storage.drives.iter().any(|d| install.dir.starts_with(&d.path) && d.fat32);
-        plan.check_file_sizes()?;
-        Ok(plan)
+        // The same size as before, as long as it's still offered.
+        plan.with_size(package, install.size.filter(|s| package.resize.as_ref().is_some_and(|r| r.sizes.contains(s))))
+    }
+
+    /// Makes the main disk bigger than published. `None` leaves it alone.
+    pub fn with_size(mut self, package: &Package, size: Option<u64>) -> Result<Plan> {
+        self.grow = match (size, &package.resize) {
+            (None, _) => None,
+            (Some(s), Some(r)) if r.sizes.contains(&s) => Some((r.partition, s)),
+            (Some(_), Some(r)) => {
+                bail!("This disk comes in {}", r.sizes.iter().map(|s| resize::label(*s)).collect::<Vec<_>>().join(", "))
+            }
+            (Some(_), None) => bail!("This disk can't be made bigger"),
+        };
+        self.check_file_sizes()?;
+        Ok(self)
+    }
+
+    fn grown(&self, f: &crate::db::DbFile) -> Option<(u32, u64)> {
+        self.grow.filter(|_| f.slot == "disk0")
+    }
+
+    fn final_size(&self, f: &crate::db::DbFile) -> u64 {
+        self.grown(f).map_or(f.size, |(_, s)| s)
     }
 
     fn build(core: &Core, package: &Package, dir: PathBuf, name: Option<&str>) -> Result<Plan> {
@@ -106,11 +130,11 @@ impl Plan {
             names::validate(&out)?;
             files.push(InstalledFile { name: out, slot: f.slot.clone() });
         }
-        Ok(Plan { package: package.id.clone(), core: core.folder.clone(), dir, downloads, files, replace: false, fat32: false, memory: memory::detect() })
+        Ok(Plan { package: package.id.clone(), core: core.folder.clone(), dir, downloads, files, replace: false, fat32: false, memory: memory::detect(), grow: None })
     }
 
     fn check_file_sizes(&self) -> Result<()> {
-        let too_big = self.downloads.iter().any(|d| d.size > FAT32_MAX || d.files.iter().any(|f| f.size > FAT32_MAX));
+        let too_big = self.downloads.iter().any(|d| d.size > FAT32_MAX || d.files.iter().any(|f| self.final_size(f) > FAT32_MAX));
         if self.fat32 && too_big {
             bail!("This drive is FAT32, which can't hold files of 4 GB or more. Use an exFAT drive.");
         }
@@ -125,7 +149,9 @@ impl Plan {
     /// Where to keep this zip in memory, if it fits. One already started on the drive stays there.
     fn in_memory(&self, d: &Download) -> Option<PathBuf> {
         let m = self.memory.as_ref()?;
-        (d.zip && d.size <= m.limit && !self.part(d).exists()).then(|| m.dir.join(format!("{}.part", d.sha1.to_lowercase())))
+        // Making a disk bigger there takes room for the original and the files copied from it.
+        let work: u64 = d.files.iter().filter(|f| self.grown(f).is_some()).map(|f| 2 * f.size).sum();
+        (d.zip && d.size + work <= m.limit && !self.part(d).exists()).then(|| m.dir.join(format!("{}.part", d.sha1.to_lowercase())))
     }
 
     fn work_dir(&self) -> PathBuf {
@@ -139,14 +165,17 @@ impl Plan {
     pub fn space(&self) -> Result<Space> {
         let (mut kept, mut peak, mut partial, mut written) = (0, 0, 0, 0);
         for d in &self.downloads {
-            let out: u64 = d.files.iter().map(|f| f.size).sum();
+            let out: u64 = d.files.iter().map(|f| self.final_size(f)).sum();
             // The zip and what comes out of it exist together until extraction succeeds.
-            let zip = if d.zip && self.in_memory(d).is_none() { d.size } else { 0 };
-            peak = peak.max(kept + zip + out);
+            let on_drive = self.in_memory(d).is_none();
+            let zip = if d.zip && on_drive { d.size } else { 0 };
+            // Without the memory for it, the original is on the drive beside the bigger copy.
+            let original = d.files.iter().filter(|f| on_drive && self.grown(f).is_some()).map(|f| f.size).sum::<u64>();
+            peak = peak.max(kept + zip + original + out);
             kept += out;
             let have = self.part(d).metadata().map(|m| m.len()).unwrap_or(0).min(d.size);
             partial += have;
-            written += (zip + out).saturating_sub(have);
+            written += (zip + original + out).saturating_sub(have);
         }
         Ok(Space {
             download: self.downloads.iter().map(|d| d.size).sum::<u64>() - partial,
@@ -192,6 +221,7 @@ impl Plan {
             core: self.core.clone(),
             dir: self.dir.clone(),
             files: self.files.clone(),
+            size: self.grow.map(|(_, s)| s),
         };
         let mut state = State::load(storage)?;
         state.record(install.clone());
@@ -220,8 +250,34 @@ impl Plan {
             for (i, (f, out)) in d.files.iter().zip(&outs).enumerate() {
                 let tmp = self.work_dir().join(format!("{}.{i}.new", d.sha1.to_lowercase()));
                 staged.push((tmp.clone(), out.clone()));
-                if d.zip {
-                    let shown = out.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                let shown = out.file_name().unwrap_or_default().to_string_lossy().into_owned();
+                if let Some((partition, size)) = self.grown(f) {
+                    let work = part.parent().context("No work folder")?.to_path_buf();
+                    let original = work.join("original");
+                    let made = (|| {
+                        if d.zip {
+                            extract(&part, &f.member, f.size, &original, &shown, progress)?;
+                        } else {
+                            std::fs::rename(&part, &original)?;
+                        }
+                        progress.check()?;
+                        progress.start(Phase::Resizing, &shown, 0, 0);
+                        if memory.is_none() {
+                            return resize::grow(&original, &tmp, partition, size);
+                        }
+                        // Sparse in memory, then onto the drive in one go.
+                        let bigger = work.join("bigger");
+                        resize::grow(&original, &bigger, partition, size)?;
+                        std::fs::remove_file(&original)?;
+                        let start = Instant::now();
+                        write_out(&bigger, &tmp, size, &shown, progress)?;
+                        speed::learn(storage, &self.dir, size, start.elapsed());
+                        std::fs::remove_file(&bigger)?;
+                        Ok(())
+                    })();
+                    let _ = std::fs::remove_file(&original);
+                    made?;
+                } else if d.zip {
                     let start = Instant::now();
                     extract(&part, &f.member, f.size, &tmp, &shown, progress)?;
                     speed::learn(storage, &self.dir, f.size, start.elapsed());
@@ -235,6 +291,23 @@ impl Plan {
         }
         Ok(())
     }
+}
+
+fn write_out(from: &Path, to: &Path, size: u64, label: &str, progress: &Progress) -> Result<()> {
+    progress.start(Phase::Writing, label, 0, size);
+    let (mut src, mut dst) = (File::open(from)?, File::create(to)?);
+    let mut buf = vec![0u8; 1 << 20];
+    let mut done = 0;
+    while done < size {
+        progress.check()?;
+        let n = (buf.len() as u64).min(size - done) as usize;
+        src.read_exact(&mut buf[..n])?;
+        dst.write_all(&buf[..n]).context("Can't write to the drive")?;
+        done += n as u64;
+        progress.add(n as u64);
+    }
+    dst.sync_all()?;
+    Ok(())
 }
 
 /// Moves an unfinished download from memory to the drive, so it can be continued another day.

@@ -1,8 +1,0 @@
-# Cores that can use the same disks. A package names a group with `groups: [mac-68k]`.
-# Adding a core here offers it every disk in the group, so list only cores that can really boot them.
-
-# 68000 to 68030 Macs. Quadra 800 (68040) and Power Mac 7300 (PowerPC) need other systems.
-mac-68k: [MacLC, MACPLUS, MACSE30, MACIICX, MACIICI]
-
-# NeXT computers, black and white and colour.
-next-68k: [NeXT, NeXT-Color]

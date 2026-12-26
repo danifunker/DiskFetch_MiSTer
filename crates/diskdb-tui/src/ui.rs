@@ -2,6 +2,7 @@
 use crate::app::{Action, App, Screen, KEYS, KEY_ACTIONS};
 use diskdb_core::install::contents;
 use diskdb_core::progress::{human, Phase};
+use diskdb_core::resize;
 use ratatui::layout::{Constraint, Layout, Rect};
 use ratatui::style::{Color, Modifier, Style};
 use ratatui::text::{Line, Span};
@@ -112,6 +113,15 @@ pub fn draw(f: &mut Frame, app: &App) {
             })));
             f.render_widget(Paragraph::new(lines).block(Block::bordered()), keys);
         }
+        Some(Screen::Size { req, sel }) => {
+            let published = app.package(&req.package).files().next().map_or(0, |f| f.size);
+            let rows: Vec<_> = app
+                .sizes(req)
+                .into_iter()
+                .map(|s| (resize::label(s.unwrap_or(published)), if s.is_none() { "as published" } else { "" }.to_string()))
+                .collect();
+            list(f, body, &rows, *sel);
+        }
         Some(Screen::Confirm { title, lines, yes, no, sel, .. }) => {
             let [text, buttons] = Layout::vertical([Constraint::Min(3), Constraint::Length(4)]).areas(body);
             paragraph(f, text, title, lines);
@@ -139,6 +149,7 @@ fn title(app: &App) -> String {
         Screen::Name { req, .. } | Screen::Confirm { action: Action::Download(req), .. } => {
             Some(app.package(&req.package).title.clone())
         }
+        Screen::Size { .. } => Some("How big should the disk be?".into()),
         Screen::Drives { .. } => Some("Where should it go?".into()),
         _ => None,
     });
@@ -184,10 +195,15 @@ fn working(f: &mut Frame, area: Rect, app: &App) {
         Phase::Downloading => "Downloading",
         Phase::Verifying => "Checking what's already here",
         Phase::Extracting => "Extracting",
+        Phase::Resizing => "Making the disk bigger",
+        Phase::Writing => "Writing the disk",
         Phase::Saving => "Stopping: keeping what was downloaded",
     };
     f.render_widget(Paragraph::new(vec![Line::from(verb).style(BOLD), Line::from(label)]), what);
     let ratio = if total == 0 { 0.0 } else { (done as f64 / total as f64).clamp(0.0, 1.0) };
+    if total == 0 {
+        return;
+    }
     f.render_widget(Gauge::default().ratio(ratio).gauge_style(Style::new().fg(Color::Cyan).bg(Color::Black)), bar);
     f.render_widget(Line::from(format!("{} of {}", human(done), human(total))), numbers);
     if let Some(rate) = job.meter.rate() {

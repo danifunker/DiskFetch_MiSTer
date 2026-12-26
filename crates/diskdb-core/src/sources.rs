@@ -80,7 +80,7 @@ fn cache(storage: &Storage, id: &str) -> PathBuf {
 
 /// Fetches every list at once and joins them. One that can't be reached is shown as last seen;
 /// one that is broken is left out. Either way the note says which.
-pub fn load(storage: &Storage, agent: &http::Agent, sources: &[Source], built_in: &str, patience: Duration) -> Result<(Db, Option<String>)> {
+pub fn load(storage: &Storage, agent: &http::Agent, sources: &[Source], patience: Duration) -> Result<(Db, Option<String>)> {
     let (tx, rx) = mpsc::channel();
     for (i, s) in sources.iter().enumerate() {
         let (tx, agent, url) = (tx.clone(), agent.clone(), s.url.clone());
@@ -102,7 +102,6 @@ pub fn load(storage: &Storage, agent: &http::Agent, sources: &[Source], built_in
     for (s, db) in sources.iter().zip(fetched) {
         let db = db.or_else(|| {
             let last = std::fs::read_to_string(cache(storage, &s.id)).ok().and_then(|t| Db::parse(&t).ok());
-            let last = last.or_else(|| (s.id == MAIN).then(|| Db::parse(built_in).ok()).flatten());
             if last.is_some() { old.push(s.id.as_str()) } else { missing.push(s.id.as_str()) }
             last
         });

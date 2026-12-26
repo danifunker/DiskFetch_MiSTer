@@ -1,8 +1,0 @@
-folder: MacLC
-core_name: MACLC
-slots:
-  disk0: { index: 0, kind: hdd, ext: [img, vhd, hda], remembered: true }
-  disk1: { index: 1, kind: hdd, ext: [img, vhd, hda], remembered: true }
-  cdrom: { index: 4, kind: cdrom, ext: [iso, toast, cue, bin, chd], remembered: true }
-  floppy0: { index: 6, kind: floppy, ext: [dsk, img], remembered: false }
-  nvram: { index: 2, kind: nvram, ext: [nvr], remembered: true }

@@ -1,8 +1,0 @@
-folder: Sun-3
-core_name: Sun-3
-slots:
-  disk0: { index: 0, kind: hdd, ext: [img, vhd], remembered: true }
-  disk1: { index: 1, kind: hdd, ext: [img, vhd], remembered: true }
-  tape0: { index: 2, kind: tape, ext: [qic], remembered: false }
-  cdrom: { index: 4, kind: cdrom, ext: [iso], remembered: true }
-  nvram: { index: 3, kind: nvram, ext: [nvr], remembered: true }

@@ -177,6 +177,7 @@ pub fn world(drives: &[&str]) -> World {
         notes: None,
         cores: cores.iter().map(|c| c.to_string()).collect(),
         source: None,
+        resize: None,
         downloads,
     };
     let db = Db {

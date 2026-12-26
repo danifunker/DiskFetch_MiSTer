@@ -16,9 +16,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-const DB_URL: &str = "https://raw.githubusercontent.com/danifunker/DiskDB_MiSTer/main/db/db.json";
-/// Used when there is neither a network nor an earlier download.
-const BUILT_IN: &str = include_str!("../../../db/db.json");
+const DB_URL: &str = "https://raw.githubusercontent.com/danifunker/DiskDB_Database/main/db.json";
 
 const HELP: &str = "DiskDB - disk images for MiSTer cores
 
@@ -28,6 +26,7 @@ const HELP: &str = "DiskDB - disk images for MiSTer cores
       --core CORE             needed when a package suits several cores
       --drive N               drive number from `diskdb drives` (default: where the core looks now)
       --name NAME             save under another name
+      --size SIZE             make the disk bigger, for example 500M, if it can be
       --mount                 load it the next time the core starts
   diskdb drives               list drives and free space
 
@@ -55,7 +54,7 @@ fn main() -> Result<()> {
             "--mount" => {
                 opts.insert(a, String::new());
             }
-            "--root" | "--db" | "--core" | "--drive" | "--name" => {
+            "--root" | "--db" | "--core" | "--drive" | "--name" | "--size" => {
                 let v = args.next().with_context(|| format!("{a} needs a value"))?;
                 opts.insert(a, v);
             }
@@ -110,7 +109,7 @@ fn load_db(storage: &Storage, agent: &http::Agent, file: Option<&Path>) -> Resul
     }
     let sources = sources::read(storage, DB_URL)?;
     // Don't make someone without a network wait for every timeout.
-    sources::load(storage, agent, &sources, BUILT_IN, Duration::from_secs(8))
+    sources::load(storage, agent, &sources, Duration::from_secs(8))
 }
 
 fn install(
@@ -136,7 +135,8 @@ fn install(
         diskdb_core::install::copy_hidden(&hidden, &storage.target(drive, core.core_name()))?;
     }
     let name = opts.get("--name").map(|n| diskdb_core::install::typed_stem(package, n));
-    let plan = Plan::new(core, package, storage, drive, name.as_deref())?;
+    let size = opts.get("--size").map(|s| diskdb_core::resize::parse(s)).transpose()?;
+    let plan = Plan::new(core, package, storage, drive, name.as_deref())?.with_size(package, size)?;
     let space = plan.space()?;
     if let Some(rate) = diskdb_core::speed::expected(storage, &plan.dir) {
         println!("Takes {}, if the download keeps up", diskdb_core::speed::about(space.written, rate));

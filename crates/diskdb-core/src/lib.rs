@@ -6,6 +6,7 @@ pub mod memory;
 pub mod mount;
 pub mod names;
 pub mod progress;
+pub mod resize;
 pub mod sources;
 pub mod speed;
 pub mod state;

@@ -6,7 +6,7 @@ use diskdb_core::install::{self, Plan, Space};
 use diskdb_core::progress::{human, Progress, RateMeter};
 use diskdb_core::state::{Install, State};
 use diskdb_core::storage::{free_space, Storage};
-use diskdb_core::{mount, names, speed, Cancelled};
+use diskdb_core::{mount, names, resize, speed, Cancelled};
 use ratatui::crossterm::event::KeyCode;
 use std::sync::{mpsc, Arc};
 use std::time::Instant;
@@ -21,6 +21,7 @@ pub struct Request {
     pub package: String,
     pub drive: usize,
     pub name: Option<String>,
+    pub size: Option<u64>,
     /// Asked for as a secondary copy, so it needs a name of its own.
     pub copy: bool,
 }
@@ -48,6 +49,7 @@ pub enum Screen {
     Copy { install: Install, sel: usize },
     Drives { req: Request, sel: usize },
     Name { req: Request, kb: Keyboard },
+    Size { req: Request, sel: usize },
     Confirm { title: String, lines: Vec<String>, yes: String, no: String, sel: usize, action: Action },
     Working,
     Message { title: String, lines: Vec<String> },
@@ -220,6 +222,7 @@ impl App {
             Some(Screen::Package { core, package, .. }) => self.package_rows(core, package).len(),
             Some(Screen::Copy { .. }) => 3,
             Some(Screen::Drives { .. }) => self.storage.drives.len(),
+            Some(Screen::Size { req, .. }) => self.sizes(req).len(),
             Some(Screen::Confirm { .. }) => 2,
             _ => 0,
         }
@@ -233,6 +236,7 @@ impl App {
             | Screen::Package { sel, .. }
             | Screen::Copy { sel, .. }
             | Screen::Drives { sel, .. }
+            | Screen::Size { sel, .. }
             | Screen::Confirm { sel, .. },
         ) = self.stack.last_mut()
         {
@@ -277,7 +281,7 @@ impl App {
                 }
                 // Default to wherever the core looks now, so nothing moves by accident.
                 let drive = self.storage.home(self.core(core).core_name()).map_or(self.storage.drives.len() - 1, |h| h.drive);
-                let req = Request { core: core.clone(), package: package.clone(), drive, name: None, copy: !copies.is_empty() };
+                let req = Request { core: core.clone(), package: package.clone(), drive, name: None, size: None, copy: !copies.is_empty() };
                 if self.storage.drives.len() > 1 {
                     self.push(Screen::Drives { req, sel: drive });
                 } else {
@@ -292,6 +296,11 @@ impl App {
                 let mut req = req.clone();
                 req.drive = *sel;
                 self.drive_chosen(req);
+            }
+            Some(Screen::Size { req, sel }) => {
+                let mut req = req.clone();
+                req.size = self.sizes(&req)[*sel];
+                self.confirm_download(req);
             }
             Some(Screen::Confirm { sel, action, .. }) => {
                 let (yes, action) = (*sel == 0, action.clone());
@@ -316,13 +325,29 @@ impl App {
             let kb = Keyboard { text, row: KEYS.len(), col: 3, shift: false, error };
             self.push(Screen::Name { req, kb });
         } else {
+            self.choose_size(req);
+        }
+    }
+
+    /// Sizes on offer; the first is the disk as published.
+    pub fn sizes(&self, req: &Request) -> Vec<Option<u64>> {
+        let more = self.package(&req.package).resize.iter().flat_map(|r| &r.sizes);
+        std::iter::once(None).chain(more.copied().map(Some)).collect()
+    }
+
+    fn choose_size(&mut self, req: Request) {
+        if self.sizes(&req).len() > 1 {
+            self.push(Screen::Size { req, sel: 0 });
+        } else {
             self.confirm_download(req);
         }
     }
 
     fn confirm_download(&mut self, req: Request) {
         let core = self.core(&req.core);
-        let made = Plan::new(core, self.package(&req.package), &self.storage, req.drive, req.name.as_deref())
+        let package = self.package(&req.package);
+        let made = Plan::new(core, package, &self.storage, req.drive, req.name.as_deref())
+            .and_then(|p| p.with_size(package, req.size))
             .and_then(|p| Ok((p.space()?, p)));
         let (space, plan) = match made {
             Ok(x) => x,
@@ -331,6 +356,7 @@ impl App {
         let drive = &self.storage.drives[req.drive].label;
         let mut lines: Vec<String> = plan.files.iter().map(|f| f.name.clone()).collect();
         lines.extend([String::new(), format!("Save to:    {drive}")]);
+        lines.extend(req.size.map(|s| format!("Disk size:  {}", resize::label(s))));
         lines.extend(space_lines(&space));
         lines.extend(self.time_line(&space, &plan.dir));
         if !space.fits() {
@@ -407,7 +433,9 @@ impl App {
                 let core = self.core(&req.core);
                 let hidden = self.storage.hidden_by_move(core.core_name(), req.drive);
                 let dir = self.storage.target(req.drive, core.core_name());
-                let plan = Plan::new(core, self.package(&req.package), &self.storage, req.drive, req.name.as_deref());
+                let package = self.package(&req.package);
+                let plan = Plan::new(core, package, &self.storage, req.drive, req.name.as_deref())
+                    .and_then(|p| p.with_size(package, req.size));
                 match plan {
                     Ok(p) => self.start(p, hidden, dir),
                     Err(e) => self.error(e),
@@ -525,7 +553,7 @@ impl App {
             return;
         }
         req.name = Some(stem);
-        self.confirm_download(req);
+        self.choose_size(req);
     }
 
     pub fn drive_rows(&self) -> Vec<(String, String)> {

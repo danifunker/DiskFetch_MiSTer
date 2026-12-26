@@ -1,9 +1,0 @@
-folder: IBMRS6K7248
-core_name: IBMRS6K7248
-slots:
-  disk0: { index: 0, kind: hdd, ext: [img, hda, vhd], remembered: true }
-  disk1: { index: 1, kind: hdd, ext: [img, hda, vhd], remembered: true }
-  cdrom: { index: 2, kind: cdrom, ext: [iso, bin, cue, chd], remembered: true }
-  floppy0: { index: 4, kind: floppy, ext: [img, ima, vfd], remembered: true }
-  nvram: { index: 3, kind: nvram, ext: [nvr], remembered: true }
-default_nvram: https://raw.githubusercontent.com/MiSTer-devel/IBMRS6K7248_MiSTer/master/releases/IBMRS6K7248_default.nvr

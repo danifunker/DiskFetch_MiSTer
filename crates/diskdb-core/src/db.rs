@@ -79,7 +79,18 @@ pub struct Package {
     /// The added database this came from; nothing for DiskDB's own.
     #[serde(skip)]
     pub source: Option<String>,
+    /// How the main disk can be made bigger; nothing if it can't.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub resize: Option<Resize>,
     pub downloads: Vec<Download>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Resize {
+    /// The partition that grows, counted from 1 as in the partition map.
+    pub partition: u32,
+    /// Whole-disk sizes that have been tried, in bytes.
+    pub sizes: Vec<u64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

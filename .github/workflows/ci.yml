@@ -17,8 +17,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo clippy --all-targets --locked -- -D warnings
       - run: cargo test --locked
-      - name: db.json matches data/
-        run: cargo run --locked -p diskdb-build -- db && git diff --exit-code db/db.json
   mister:
     needs: test
     runs-on: ubuntu-24.04
@@ -32,7 +30,13 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo install cross --git https://github.com/cross-rs/cross --locked
       - run: cross build --release --locked -p diskdb-tui --target armv7-unknown-linux-gnueabihf
+      - uses: actions/checkout@v6
+        with:
+          repository: danifunker/DiskDB_Database
+          path: database
       - run: scripts/package.sh
+        env:
+          DISKDB_DATABASE: database
       - uses: actions/upload-artifact@v4
         with:
           name: DiskDB_MiSTer

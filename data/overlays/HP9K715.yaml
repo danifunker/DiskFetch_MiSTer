@@ -1,7 +1,0 @@
-folder: HP9K715
-core_name: HP9K715
-slots:
-  disk0: { index: 0, kind: hdd, ext: [hda, img], remembered: true }
-  disk1: { index: 2, kind: hdd, ext: [hda, img], remembered: true }
-  cdrom: { index: 3, kind: cdrom, ext: [iso], remembered: true }
-  nvram: { index: 1, kind: nvram, ext: [eep], remembered: true }

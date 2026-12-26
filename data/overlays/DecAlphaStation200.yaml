@@ -1,9 +1,0 @@
-folder: DecAlphaStation200
-core_name: DECAlphaStation200
-slots:
-  disk0: { index: 0, kind: hdd, ext: [img, hda, vhd], remembered: true }
-  disk1: { index: 1, kind: hdd, ext: [img, hda, vhd], remembered: true }
-  cdrom: { index: 2, kind: cdrom, ext: [iso, cue, chd], remembered: true }
-  floppy0: { index: 3, kind: floppy, ext: [img, vfd], remembered: true }
-  nvram: { index: 4, kind: nvram, ext: [nvr], remembered: true }
-default_nvram: https://raw.githubusercontent.com/MiSTer-devel/DECAlphaStation200_MiSTer/master/releases/AS200.nvr

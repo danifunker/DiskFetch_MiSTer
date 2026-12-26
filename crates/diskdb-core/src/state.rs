@@ -19,6 +19,9 @@ pub struct Install {
     pub core: String,
     pub dir: PathBuf,
     pub files: Vec<InstalledFile>,
+    /// The disk size chosen, if not the published one.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub size: Option<u64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

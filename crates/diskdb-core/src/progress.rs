@@ -12,6 +12,9 @@ pub enum Phase {
     Extracting,
     /// Moving an unfinished download from memory to the drive.
     Saving,
+    /// Making the disk bigger.
+    Resizing,
+    Writing,
 }
 
 /// Written by the worker, read by the menu.

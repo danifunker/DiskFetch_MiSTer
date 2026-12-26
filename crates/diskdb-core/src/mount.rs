@@ -42,7 +42,24 @@ pub fn mount(storage: &Storage, core: &Core, install: &Install) -> Result<Mounte
         write_atomic(&record_path(storage, core, slot.index), &data)?;
         out.mounted.push(what);
     }
+    if !install.files.iter().any(|f| f.slot == "nvram") {
+        forget_nvram(storage, core, install)?;
+    }
     Ok(out)
+}
+
+/// The settings of another disk DiskDB installed would confuse this one, so stop loading them.
+/// A file the user chose is left alone.
+fn forget_nvram(storage: &Storage, core: &Core, install: &Install) -> Result<()> {
+    let state = crate::state::State::load(storage)?;
+    let others = state.installs.iter().filter(|i| i.core == install.core && install.files.iter().any(|f| f.slot == "disk0"));
+    for (dir, f) in others.flat_map(|i| i.files.iter().map(move |f| (&i.dir, f))).filter(|(_, f)| f.slot == "nvram") {
+        let theirs = storage.main_path(&dir.join(&f.name));
+        if theirs.is_some() && current(storage, core, "nvram") == theirs {
+            std::fs::remove_file(record_path(storage, core, core.slots["nvram"].index))?;
+        }
+    }
+    Ok(())
 }
 
 /// The path a slot will load at start, as Main wrote it.

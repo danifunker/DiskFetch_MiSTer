@@ -1,7 +1,0 @@
-folder: NeXT-Color
-core_name: NeXT-Color
-slots:
-  disk0: { index: 0, kind: hdd, ext: [hda, vhd, img], remembered: true }
-  disk1: { index: 1, kind: hdd, ext: [hda, vhd, img], remembered: true }
-  cdrom: { index: 3, kind: cdrom, ext: [iso, cue, bin, chd], remembered: true }
-  floppy0: { index: 4, kind: floppy, ext: [img, ima, flp, vfd, fd], remembered: true }

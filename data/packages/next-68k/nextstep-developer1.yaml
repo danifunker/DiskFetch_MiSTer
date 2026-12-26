@@ -1,8 +1,0 @@
-id: nextstep-developer1
-title: "NeXTSTEP Developer disc 1"
-description: "CD-ROM of NeXTSTEP software from nextcomputers.org."
-groups: [next-68k]
-item: nextstep-apps
-files:
-  - path: "NeXTSTEP-Developer1.iso"
-    slot: cdrom

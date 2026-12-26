@@ -167,19 +167,3 @@ fn a_dead_server_gives_a_message_not_a_crash() {
     press(&mut a, &[Enter]);
     sees(&a, "[ Download ]");
 }
-
-#[test]
-fn the_published_database_loads_and_every_screen_draws() {
-    let w = world(&["fat"]);
-    let mut a = app(&w);
-    a.db = diskdb_core::db::Db::parse(crate::BUILT_IN).unwrap();
-    let n = a.cores().len();
-    assert!(n > 10);
-    for i in 0..n {
-        press(&mut a, &[Enter]);
-        sees(&a, "MB");
-        press(&mut a, &[Enter, Enter, Esc, Esc, Esc]);
-        press(&mut a, &[Down]);
-        let _ = i;
-    }
-}

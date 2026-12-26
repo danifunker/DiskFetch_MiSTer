@@ -1,10 +1,12 @@
 //! Builds the database.
 //!
-//!   diskdb-build cores   refresh data/cores.json from the MiSTer wiki
-//!   diskdb-build db      build db/db.json from data/ and archive.org
+//!   diskdb-build cores [FOLDER]   refresh cores.json from the MiSTer wiki
+//!   diskdb-build db [FOLDER]      build db.json from the other files and archive.org
+//!
+//! FOLDER is a copy of the DiskDB_Database repository; `../DiskDB_Database` if left out.
 use anyhow::{bail, ensure, Context, Result};
-use diskdb_core::db::{Core, Db, DbFile, Download, Package, Slot, FORMAT};
-use diskdb_core::http;
+use diskdb_core::db::{Core, Db, DbFile, Download, Package, Resize, Slot, FORMAT};
+use diskdb_core::{http, resize};
 use serde::{Deserialize, Serialize};
 use sha1::{Digest, Sha1};
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -28,6 +30,12 @@ struct Overlay {
     core_name: String,
     slots: BTreeMap<String, Slot>,
     default_nvram: Option<String>,
+    /// NVRAM file sizes the core takes, the best first.
+    #[serde(default)]
+    nvram_sizes: Vec<u64>,
+    /// The machine doesn't start an installed system without its NVRAM.
+    #[serde(default)]
+    needs_nvram: bool,
 }
 
 #[derive(Deserialize)]
@@ -41,12 +49,22 @@ struct PackageSrc {
     /// Core folders, for disks that suit only some cores.
     #[serde(default)]
     cores: Vec<String>,
-    /// Names from data/groups.yaml, for disks that suit every core in a group.
+    /// Names from groups.yaml, for disks that suit every core in a group.
     #[serde(default)]
     groups: Vec<String>,
+    resize: Option<ResizeSrc>,
     /// archive.org item.
     item: String,
     files: Vec<FileSrc>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ResizeSrc {
+    /// Counted from 1, as `rb-cli inspect` shows under `slot`.
+    partition: u32,
+    /// Whole-disk sizes such as `500M`, each one tried on a MiSTer.
+    sizes: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -73,11 +91,12 @@ struct Member {
 }
 
 fn main() -> Result<()> {
-    let root = PathBuf::from(std::env::var("DISKDB_REPO").unwrap_or_else(|_| ".".into()));
+    let root = PathBuf::from(std::env::args().nth(2).unwrap_or_else(|| "../DiskDB_Database".into()));
+    ensure!(root.join("groups.yaml").is_file(), "{} isn't a DiskDB database folder", root.display());
     match std::env::args().nth(1).as_deref() {
         Some("cores") => cores(&root),
         Some("db") => db(&root),
-        _ => bail!("Usage: diskdb-build cores | db"),
+        _ => bail!("Usage: diskdb-build cores|db [FOLDER]"),
     }
 }
 
@@ -104,7 +123,7 @@ fn cores(root: &Path) -> Result<()> {
     let list = parse_wiki(&http::get_text(&http::agent(), WIKI)?)?;
     // A reworked wiki page should fail loudly, not empty everyone's menu.
     ensure!(list.len() >= 80, "Only {} cores found; has the wiki layout changed?", list.len());
-    std::fs::write(root.join("data/cores.json"), serde_json::to_string_pretty(&list)? + "\n")?;
+    std::fs::write(root.join("cores.json"), serde_json::to_string_pretty(&list)? + "\n")?;
     println!("{} computer cores", list.len());
     Ok(())
 }
@@ -134,7 +153,7 @@ fn resolve_cores(src: &PackageSrc, groups: &Groups) -> Result<Vec<String>> {
     let mut out: Vec<String> = Vec::new();
     for g in &src.groups {
         let members = groups.get(g).with_context(|| {
-            format!("{}: no group {g} in data/groups.yaml. There are: {}", src.id, groups.keys().cloned().collect::<Vec<_>>().join(", "))
+            format!("{}: no group {g} in groups.yaml. There are: {}", src.id, groups.keys().cloned().collect::<Vec<_>>().join(", "))
         })?;
         out.extend(members.iter().filter(|m| !out.contains(m)).cloned().collect::<Vec<_>>());
     }
@@ -280,15 +299,54 @@ fn build_package(agent: &ureq::Agent, src: &PackageSrc, items: &HashMap<String, 
         notes: src.notes.clone(),
         cores: src.cores.clone(),
         source: None,
+        resize: match &src.resize {
+            Some(r) => Some(Resize { partition: r.partition, sizes: r.sizes.iter().map(|s| resize::parse(s)).collect::<Result<_>>()? }),
+            None => None,
+        },
         downloads,
     })
 }
 
-fn check(db: &Db) -> Result<()> {
+struct NvramRule {
+    sizes: Vec<u64>,
+    needed: bool,
+}
+
+/// NVRAM belongs to a machine, not to a disk: it has to fit the core, and one file can't suit two.
+fn check_nvram(p: &Package, core: &Core, rule: &NvramRule, warnings: &mut Vec<String>) -> Result<()> {
+    let Some(f) = p.files().find(|f| f.slot == "nvram") else {
+        if rule.needed && p.files().any(|f| f.slot == "disk0") {
+            ensure!(core.default_nvram.is_some(), "{}: {} needs an NVRAM file with every disk", p.id, core.folder);
+            warnings.push(format!("{}: no NVRAM file of its own, so it gets {}'s blank one", p.id, core.folder));
+        }
+        return Ok(());
+    };
+    ensure!(
+        p.cores.len() == 1,
+        "{}: an NVRAM file fits one kind of machine, and this is for {}. Leave it out: each core adds its own",
+        p.id,
+        p.cores.join(", ")
+    );
+    if let Some(best) = rule.sizes.first() {
+        ensure!(rule.sizes.contains(&f.size), "{}: {} is {} bytes; {} takes {:?}", p.id, f.name, f.size, core.folder, rule.sizes);
+        if f.size != *best {
+            warnings.push(format!("{}: {} is the older {}-byte kind; save it again as {best} bytes", p.id, f.name, f.size));
+        }
+    }
+    Ok(())
+}
+
+fn check(db: &Db, nvram: &HashMap<String, NvramRule>) -> Result<()> {
+    let mut warnings = Vec::new();
     let mut ids = HashSet::new();
     for p in &db.packages {
         ensure!(ids.insert(&p.id), "{} is used twice", p.id);
         ensure!(!p.cores.is_empty(), "{} lists no cores", p.id);
+        if let Some(r) = &p.resize {
+            let disk = p.files().find(|f| f.slot == "disk0").with_context(|| format!("{}: only a hard disk can be resized", p.id))?;
+            ensure!(r.partition > 0 && !r.sizes.is_empty(), "{}: `resize` needs a partition and sizes", p.id);
+            ensure!(r.sizes.iter().all(|s| *s > disk.size), "{}: every size has to be bigger than the disk", p.id);
+        }
         let mut names = HashSet::new();
         for f in p.files() {
             ensure!(names.insert(f.name.to_lowercase()), "{}: two files called {}", p.id, f.name);
@@ -300,14 +358,20 @@ fn check(db: &Db) -> Result<()> {
                 let ext = f.name.rsplit('.').next().unwrap_or("").to_lowercase();
                 ensure!(slot.ext.contains(&ext), "{}: {c} can't open .{ext} in {}", p.id, f.slot);
             }
+            if let Some(rule) = nvram.get(c) {
+                check_nvram(p, core, rule, &mut warnings)?;
+            }
         }
     }
+    warnings.sort();
+    warnings.dedup();
+    warnings.iter().for_each(|w| eprintln!("Note: {w}"));
     Ok(())
 }
 
 fn db(root: &Path) -> Result<()> {
     let agent = http::agent();
-    let out = root.join("db/db.json");
+    let out = root.join("db.json");
     let mut known: HashMap<String, Download> = HashMap::new();
     if let Some(old) = std::fs::read_to_string(&out).ok().and_then(|t| Db::parse(&t).ok()) {
         for d in old.packages.into_iter().flat_map(|p| p.downloads) {
@@ -315,18 +379,20 @@ fn db(root: &Path) -> Result<()> {
         }
     }
 
-    let wiki: Vec<WikiCore> = serde_json::from_str(&std::fs::read_to_string(root.join("data/cores.json"))?)?;
+    let wiki: Vec<WikiCore> = serde_json::from_str(&std::fs::read_to_string(root.join("cores.json"))?)?;
     let mut cores: Vec<Core> = wiki
         .into_iter()
         .map(|c| Core { folder: c.folder, name: c.name, repo: c.repo, core_name: None, slots: BTreeMap::new(), default_nvram: None })
         .collect();
-    for p in yaml_files(&root.join("data/overlays"))? {
+    let mut nvram = HashMap::new();
+    for p in yaml_files(&root.join("overlays"))? {
         let o: Overlay = load(&p)?;
         let core = cores
             .iter_mut()
             .find(|c| c.folder == o.folder)
             .with_context(|| format!("{}: the wiki has no folder {}", p.display(), o.folder))?;
         core.core_name = Some(o.core_name);
+        nvram.insert(o.folder, NvramRule { sizes: o.nvram_sizes, needed: o.needs_nvram });
         core.slots = o.slots;
         if let Some(url) = o.default_nvram {
             let r = agent.get(&url).call()?;
@@ -340,13 +406,13 @@ fn db(root: &Path) -> Result<()> {
         }
     }
 
-    let groups: Groups = load(&root.join("data/groups.yaml"))?;
+    let groups: Groups = load(&root.join("groups.yaml"))?;
     for (g, members) in &groups {
         for m in members {
-            ensure!(cores.iter().any(|c| &c.folder == m && !c.slots.is_empty()), "Group {g}: {m} has no file in data/overlays");
+            ensure!(cores.iter().any(|c| &c.folder == m && !c.slots.is_empty()), "Group {g}: {m} has no file in overlays");
         }
     }
-    let mut sources: Vec<PackageSrc> = yaml_files(&root.join("data/packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
+    let mut sources: Vec<PackageSrc> = yaml_files(&root.join("packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
     for s in &mut sources {
         s.cores = resolve_cores(s, &groups)?;
     }
@@ -373,7 +439,7 @@ fn db(root: &Path) -> Result<()> {
     let packages = done.into_iter().map(|(_, r)| r).collect::<Result<Vec<_>>>()?;
 
     let db = Db { v: FORMAT, cores, packages };
-    check(&db)?;
+    check(&db, &nvram)?;
     let text = serde_json::to_string_pretty(&db)? + "\n";
     Db::parse(&text)?;
     std::fs::write(&out, text)?;

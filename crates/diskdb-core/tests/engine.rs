@@ -283,7 +283,7 @@ fn several_databases_join_and_survive_each_others_trouble() {
     let ini = format!("[bob]\ndb_url = {}\n[evil]\ndb_url = {}\n", u("other.json"), u("evil.json"));
     fs::write(w.path("media/fat/diskdb.ini"), ini).unwrap();
     let sources = read(&s, &u("main.json")).unwrap();
-    let get = |list: &[Source]| load(&s, &http::agent(), list, "", std::time::Duration::from_secs(5)).unwrap();
+    let get = |list: &[Source]| load(&s, &http::agent(), list, std::time::Duration::from_secs(5)).unwrap();
 
     let (db, note) = get(&sources);
     assert_eq!(note.unwrap(), "Couldn't load evil");
@@ -296,4 +296,105 @@ fn several_databases_join_and_survive_each_others_trouble() {
     w.server.files.lock().unwrap().remove("other.json");
     let (db, note) = get(&sources);
     assert!(db.package("bob/os").is_some() && note.unwrap().starts_with("Couldn't update bob"));
+}
+
+/// A 3 MB Mac disk: a map, a stand-in driver, and an HFS volume with a folder and two files.
+fn mac_disk(kind: &str) -> Vec<u8> {
+    use disk_core::filesystem::{CreateDirectoryOptions, CreateFileOptions, EditableFilesystem, Filesystem};
+    let (sectors, start) = (6144u32, 96u32);
+    let parts = [("Apple_Driver43".to_string(), 64, 32), (kind.to_string(), start, sectors - start)];
+    let mut d = part_tables::apm::build_minimal_apm(&parts, 512, sectors).build_apm_blocks(None);
+    d.resize(sectors as usize * 512, 0);
+    d[64 * 512..96 * 512].fill(0xd7);
+    let volume = fs_mac::hfs::create_blank_hfs((sectors - start) as u64 * 512, 512, "Test HD").unwrap();
+    d[start as usize * 512..][..volume.len()].copy_from_slice(&volume);
+    let mut fs = fs_mac::hfs::HfsFilesystem::open(std::io::Cursor::new(&mut d), start as u64 * 512).unwrap();
+    let root = fs.root().unwrap();
+    let dir = fs.create_directory(&root, "System Folder", &CreateDirectoryOptions::default()).unwrap();
+    for (name, seed) in [("System", 5), ("Finder", 6)] {
+        let data = noise(200_000, seed);
+        fs.create_file(&dir, name, &mut &data[..], data.len() as u64, &CreateFileOptions::default()).unwrap();
+    }
+    fs.sync_metadata().unwrap();
+    drop(fs);
+    d
+}
+
+#[test]
+fn disks_can_be_made_bigger_in_memory_or_on_the_drive() {
+    use diskdb_core::db::Resize;
+    use disk_core::filesystem::Filesystem;
+    let size = 40 << 20;
+    let disk = mac_disk("Apple_HFS");
+    let mut w = world(&["fat"]);
+    let zip = zip_of(&[("m.img", &disk)]);
+    let p = w.db.packages.iter_mut().find(|p| p.id == "mac").unwrap();
+    p.resize = Some(Resize { partition: 3, sizes: vec![size] });
+    let d = &mut p.downloads[0];
+    (d.sha1, d.size, d.zip) = (sha1(&zip), zip.len() as u64, true);
+    (d.files[0].member, d.files[0].size) = ("m.img".into(), disk.len() as u64);
+    w.server.files.lock().unwrap().insert("disk.img".into(), (zip, Mood::Good));
+
+    let s = Storage::detect(&w.root());
+    let (core, p) = (w.db.core("Se30").unwrap(), w.db.package("mac").unwrap());
+    let plan = |name| Plan::new(core, p, &s, 0, Some(name)).unwrap();
+    assert!(plan("x").with_size(p, Some(50 << 20)).unwrap_err().to_string().contains("comes in 40 MB"));
+    let ram = Some(Memory { dir: w.path("ram"), limit: 1 << 30 });
+    for (name, memory) in [("ram", ram), ("card", None)] {
+        let plan = plan(name).with_size(p, Some(size)).unwrap().with_memory(memory.clone());
+        let extra = if memory.is_some() { 0 } else { (p.downloads[0].size + disk.len() as u64) as i64 };
+        assert_eq!(plan.space().unwrap().written as i64, size as i64 + 512 + extra);
+        let i = plan.run(&s, &http::agent(), &Progress::default()).unwrap();
+        assert_eq!(i.size, Some(size));
+        let path = s.target(0, "SE30").join(format!("{name}.img"));
+        let mut made = fs::read(&path).unwrap();
+        assert_eq!(made.len() as u64, size);
+        assert!(made[64 * 512..96 * 512].iter().all(|b| *b == 0xd7), "the driver is untouched");
+        let map = part_tables::apm::Apm::parse(&mut std::io::Cursor::new(&made)).unwrap();
+        assert_eq!((map.ddr.block_count, map.entries[2].block_count), ((size / 512) as u32, (size / 512) as u32 - 96));
+        let mut fs2 = fs_mac::hfs::HfsFilesystem::open(std::io::Cursor::new(&mut made), 96 * 512).unwrap();
+        assert!(fs2.fsck().unwrap().errors.is_empty());
+        let root = fs2.root().unwrap();
+        let dir = fs2.list_directory(&root).unwrap().into_iter().find(|e| e.name == "System Folder").unwrap();
+        let file = fs2.list_directory(&dir).unwrap().into_iter().find(|e| e.name == "Finder").unwrap();
+        assert!(fs2.read_file(&file, 1 << 20).unwrap() == noise(200_000, 6));
+        assert!(!s.target(0, "SE30").join(".diskdb").exists() && !w.path("ram").exists());
+        // Resetting keeps the size that was chosen.
+        assert_eq!(Plan::reset(core, p, &s, &i).unwrap().space().unwrap().installed, size + 512);
+    }
+}
+
+#[test]
+fn disks_that_cant_grow_say_so_and_change_nothing() {
+    let t = tempfile::tempdir().unwrap();
+    let (a, b) = (t.path().join("a"), t.path().join("b"));
+    for (disk, partition, why) in [
+        (mac_disk("Apple_UNIX_SVR2"), 3, "Apple_UNIX_SVR2, which can't"),
+        (mac_disk("Apple_HFS"), 2, "Apple_Driver43, which can't"),
+        (mac_disk("Apple_HFS"), 9, "no such partition"),
+        (noise(100_000, 1), 1, "no Apple partition map"),
+    ] {
+        fs::write(&a, &disk).unwrap();
+        let e = diskdb_core::resize::grow(&a, &b, partition, 40 << 20).unwrap_err();
+        assert!(format!("{e:#}").contains(why), "{e:#}");
+        assert!(fs::read(&a).unwrap() == disk);
+    }
+}
+
+#[test]
+fn a_disk_without_nvram_doesnt_get_another_disks() {
+    let w = world(&["fat"]);
+    let s = Storage::detect(&w.root());
+    let core = w.db.core("Alpha").unwrap();
+    let with = install(&w, "Alpha", "os", None).unwrap();
+    mount::mount(&s, core, &with).unwrap();
+    assert!(mount::current(&s, core, "nvram").is_some());
+    let mut without = with.clone();
+    without.files = vec![diskdb_core::state::InstalledFile { name: "other.img".into(), slot: "disk0".into() }];
+    mount::mount(&s, core, &without).unwrap();
+    assert!(mount::current(&s, core, "nvram").is_none());
+    // One the user picked stays.
+    fs::write(w.path("media/fat/config/ALPHA.s4"), b"games/ALPHA/mine.nvr").unwrap();
+    mount::mount(&s, core, &without).unwrap();
+    assert_eq!(mount::current(&s, core, "nvram").unwrap(), "games/ALPHA/mine.nvr");
 }

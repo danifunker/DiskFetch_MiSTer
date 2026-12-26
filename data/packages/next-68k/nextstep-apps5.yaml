@@ -1,8 +1,0 @@
-id: nextstep-apps5
-title: "NeXTSTEP Apps disc 5"
-description: "CD-ROM of NeXTSTEP software from nextcomputers.org."
-groups: [next-68k]
-item: nextstep-apps
-files:
-  - path: "NeXTSTEP-Apps5.iso"
-    slot: cdrom
