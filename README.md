@@ -62,3 +62,7 @@ For the MiSTer itself, with Docker running and [cross](https://github.com/cross-
 ```bash
 cross build --release -p diskfetch-tui --target armv7-unknown-linux-gnueabihf && scripts/package.sh
 ```
+
+## License
+
+DiskFetch is free software under the GNU General Public License, version 2 or, at your option, any later version. See [LICENSE](LICENSE).

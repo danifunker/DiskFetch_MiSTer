@@ -11,6 +11,7 @@ mkdir -p "$STAGE/Scripts/.config/diskfetch/databases" dist
 cp "$DB" "$STAGE/Scripts/.config/diskfetch/databases/diskdb.json"
 cp scripts/diskfetch.sh "$STAGE/Scripts/diskfetch.sh"
 cp "$BIN" "$STAGE/Scripts/.config/diskfetch/diskfetch"
+cp LICENSE "$STAGE/Scripts/.config/diskfetch/LICENSE"
 chmod +x "$STAGE/Scripts/diskfetch.sh" "$STAGE/Scripts/.config/diskfetch/diskfetch"
 rm -f dist/DiskFetch_MiSTer.zip
 (cd "$STAGE" && zip -qr - Scripts) > dist/DiskFetch_MiSTer.zip

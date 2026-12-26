@@ -5,6 +5,7 @@ members = ["crates/diskfetch-core", "crates/diskfetch-tui", "crates/diskfetch-bu
 [workspace.package]
 version = "0.1.0"
 edition = "2021"
+license = "GPL-2.0-or-later"
 repository = "https://github.com/danifunker/DiskFetch_MiSTer"
 
 [workspace.dependencies]
