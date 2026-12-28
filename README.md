@@ -10,7 +10,8 @@ A menu for downloading hard disks, CD-ROMs, tapes and NVRAM files for MiSTer's c
 - Shows download and extraction speed, and continues interrupted downloads
 - Never replaces a disk you have used, unless you choose **Reset to original**
 - **Download secondary copy** saves another copy under a name you choose, with its own NVRAM
-- Can load a disk and its NVRAM the next time the core starts
+- Adds each hard disk to the MiSTer menu, under **DiskFetch**, with settings and NVRAM of its own
+- Can also make a disk the one its core starts with
 - Makes some disks bigger as it installs them, with the file system on them
 
 ## Install
@@ -46,7 +47,7 @@ The disks are listed in a repository of their own, DiskDB: [DiskDB_MiSTer](https
 |---|---|
 | `crates/diskfetch-core` | Download, extraction, storage and install logic |
 | `crates/diskfetch-tui` | The menu |
-| `crates/diskfetch-build` | Builds `db.json` for a database repository |
+| `crates/diskfetch-build` | Builds `db.json` for a database repository, and reads slots from cores' source |
 
 ## Developing
 

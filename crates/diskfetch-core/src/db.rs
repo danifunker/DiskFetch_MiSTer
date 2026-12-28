@@ -27,6 +27,31 @@ pub struct Core {
     pub default_nvram: Option<Download>,
 }
 
+/// Plain disk images, the same whatever they're called.
+const RAW: [&str; 5] = ["img", "hda", "vhd", "raw", "hdv"];
+
+impl Slot {
+    /// Extensions can end in `*`, as in cores' own menus.
+    fn takes(&self, ext: &str) -> bool {
+        self.ext.iter().any(|e| match e.strip_suffix('*') {
+            Some(start) => ext.starts_with(start),
+            None => e == ext,
+        })
+    }
+
+    /// The name a file needs for this slot, or nothing if the slot can't take it. A plain hard
+    /// disk image gets whichever of its extensions the core lists.
+    pub fn fit(&self, name: &str) -> Option<String> {
+        let (stem, ext) = crate::names::split(name);
+        let ext = ext.to_lowercase();
+        if self.takes(&ext) {
+            return Some(name.to_string());
+        }
+        let other = RAW.iter().find(|e| self.takes(e))?;
+        (self.kind == Kind::Hdd && RAW.contains(&ext.as_str())).then(|| crate::names::join(stem, other))
+    }
+}
+
 impl Core {
     pub fn core_name(&self) -> &str {
         self.core_name.as_deref().unwrap_or(&self.folder)
@@ -57,7 +82,7 @@ impl Kind {
     }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Slot {
     pub index: u8,
@@ -82,6 +107,9 @@ pub struct Package {
     /// How the main disk can be made bigger; nothing if it can't.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub resize: Option<Resize>,
+    /// The launcher (MGL file) for each core, by folder.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub mgl: BTreeMap<String, String>,
     pub downloads: Vec<Download>,
 }
 
@@ -172,6 +200,7 @@ impl Db {
                 .filter(|c| p.files().all(|f| c.slots.contains_key(&f.slot)))
                 .map(|c| c.folder.clone())
                 .collect();
+            p.mgl = p.mgl.into_iter().filter_map(|(f, m)| Some((self.core(&f)?.folder.clone(), m))).collect();
             if let Some(s) = source {
                 p.id = format!("{s}/{}", p.id);
                 p.source = Some(s.into());

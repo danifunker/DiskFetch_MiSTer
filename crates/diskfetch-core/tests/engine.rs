@@ -35,7 +35,7 @@ fn never_overwrites_and_copies_are_independent() {
     assert!(install(&w, "Alpha", "os", Some("DISK")).is_err(), "names differ only by case");
 
     let p = w.db.package("os").unwrap();
-    assert_eq!(suggest_name(p, &dir), "disk (2)");
+    assert_eq!(suggest_name(w.db.core("Alpha").unwrap(), p, &dir), "disk (2)");
     assert_eq!(typed_stem(p, "Dev box.IMG"), "Dev box");
     assert_eq!(typed_stem(p, "v7.5"), "v7.5");
     let second = install(&w, "Alpha", "os", Some("Dev box")).unwrap();
@@ -397,4 +397,72 @@ fn a_disk_without_nvram_doesnt_get_another_disks() {
     fs::write(w.path("media/fat/config/ALPHA.s4"), b"games/ALPHA/mine.nvr").unwrap();
     mount::mount(&s, core, &without).unwrap();
     assert_eq!(mount::current(&s, core, "nvram").unwrap(), "games/ALPHA/mine.nvr");
+}
+
+fn with_launcher(w: &mut World, rbf: &str) {
+    let mgl = format!("<m>\n\t<rbf>_Computer/{rbf}</rbf>\n\t<setname same_dir=\"1\">os-alpha</setname>\n</m>\n");
+    w.db.packages[0].mgl.insert("Alpha".into(), mgl);
+}
+
+#[test]
+fn launchers_follow_their_disks() {
+    use diskfetch_core::launch::{add, menu_path, sync};
+    let mut w = world(&["usb0", "fat"]);
+    with_launcher(&mut w, "Alpha");
+    let s = Storage::detect(&w.root());
+    let (core, p) = (w.db.core("Alpha").unwrap().clone(), w.db.packages[0].clone());
+    let get = |drive, name| Plan::new(&core, &p, &s, drive, name).unwrap().run(&s, &http::agent(), &Progress::default()).unwrap();
+    let saved = |f: &str| fs::read(w.path("media/fat/config").join(f)).map(|d| String::from_utf8(d).unwrap().trim_end_matches('\0').to_string());
+    let menu = w.path("media/fat/_DiskFetch/_Alpha computer");
+
+    let first = get(1, None);
+    let one = add(&s, &core, &p, &first).unwrap().unwrap();
+    assert_eq!(menu_path(&one), "DiskFetch > Alpha computer > Title of os");
+    assert_eq!(saved("os-alpha.s0").unwrap(), "games/ALPHA/disk.img");
+    assert_eq!(saved("os-alpha.s4").unwrap(), "games/ALPHA/disk.nvr");
+    assert!(saved("ALPHA.s0").is_err(), "the core's usual setup is left alone");
+
+    // A copy on another drive has a setup of its own.
+    let second = get(0, Some("Dev"));
+    let two = add(&s, &core, &p, &second).unwrap().unwrap();
+    assert_eq!((two.setname.as_str(), menu_path(&two).as_str()), ("os-alpha-2", "DiskFetch > Alpha computer > Title of os - Dev"));
+    assert_eq!(saved("os-alpha-2.s0").unwrap(), "../usb0/games/ALPHA/Dev.img");
+    assert!(fs::read_to_string(menu.join("Title of os - Dev.mgl")).unwrap().contains(">os-alpha-2<"));
+
+    // The core is renamed, and the user has changed a mount: only the launcher is corrected.
+    fs::write(w.path("media/fat/config/os-alpha.s0"), "games/ALPHA/mine.img").unwrap();
+    fs::remove_file(menu.join("Title of os - Dev.mgl")).unwrap();
+    with_launcher(&mut w, "Alpha_66MHz");
+    assert!(sync(&s, &w.db).is_empty());
+    for f in ["Title of os.mgl", "Title of os - Dev.mgl"] {
+        assert!(fs::read_to_string(w.path("media/fat/_DiskFetch/_Alpha computer").join(f)).unwrap().contains("Alpha_66MHz"));
+    }
+    assert_eq!(fs::read_to_string(w.path("media/fat/config/os-alpha.s0")).unwrap(), "games/ALPHA/mine.img");
+
+    // A reset keeps it; removing takes it and its settings, and nothing else.
+    let state = State::load(&s).unwrap();
+    Plan::reset(&core, &p, &s, &state.installs[0]).unwrap().run(&s, &http::agent(), &Progress::default()).unwrap();
+    let find = |t: &str| State::load(&s).unwrap().installs.into_iter().find(|i| i.title() == t).unwrap();
+    assert_eq!(find("disk.img").launcher.unwrap().setname, "os-alpha");
+    fs::write(w.path("media/fat/config/os-alpha.CFG"), "x").unwrap();
+    fs::write(w.path("media/fat/config/os-alphabet.CFG"), "x").unwrap();
+    remove(&s, &core, &find("disk.img")).unwrap();
+    let mut left: Vec<_> = fs::read_dir(w.path("media/fat/config")).unwrap().map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
+    left.sort();
+    assert_eq!(left, ["os-alpha-2.s0", "os-alpha-2.s4", "os-alphabet.CFG"]);
+    remove(&s, &core, &find("Dev.img")).unwrap();
+    assert!(!w.path("media/fat/_DiskFetch").exists());
+}
+
+#[test]
+fn a_disk_takes_an_extension_its_core_lists() {
+    let mut w = world(&["fat"]);
+    let core = w.db.cores.iter_mut().find(|c| c.folder == "Alpha").unwrap();
+    core.slots.get_mut("disk0").unwrap().ext = vec!["vhd".into(), "im*".into()];
+    let keep = w.db.core("Alpha").unwrap().slots["disk0"].clone();
+    assert_eq!((keep.fit("a.img"), keep.fit("a.hda"), keep.fit("a.iso")), (Some("a.img".into()), Some("a.img".into()), None));
+    w.db.cores.iter_mut().find(|c| c.folder == "Alpha").unwrap().slots.get_mut("disk0").unwrap().ext = vec!["vhd".into()];
+    let i = install(&w, "Alpha", "os", None).unwrap();
+    assert_eq!(i.title(), "disk.vhd");
+    assert_eq!(install(&w, "Alpha", "os", Some("copy")).unwrap().title(), "copy.vhd");
 }

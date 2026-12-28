@@ -1,9 +1,13 @@
 //! Builds the database.
 //!
 //!   diskfetch-build cores [FOLDER]   refresh cores.json from the MiSTer wiki
+//!   diskfetch-build slots [FOLDER]   refresh slots.json from the source of each core's release
 //!   diskfetch-build db [FOLDER]      build db.json from the other files and archive.org
 //!
 //! FOLDER is a copy of the DiskDB_MiSTer repository; `../DiskDB_MiSTer` if left out.
+mod confstr;
+mod slots;
+
 use anyhow::{bail, ensure, Context, Result};
 use diskfetch_core::db::{Core, Db, DbFile, Download, Package, Resize, Slot, FORMAT};
 use diskfetch_core::{http, resize};
@@ -17,18 +21,21 @@ use std::sync::Mutex;
 const WIKI: &str = "https://raw.githubusercontent.com/wiki/MiSTer-devel/Wiki_MiSTer/Cores.md";
 
 #[derive(Debug, Serialize, Deserialize, PartialEq)]
-struct WikiCore {
-    folder: String,
-    name: String,
-    repo: String,
+pub struct WikiCore {
+    pub folder: String,
+    pub name: String,
+    pub repo: String,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Overlay {
     folder: String,
-    core_name: String,
+    /// Corrections to what was read from the core, by slot name.
+    #[serde(default)]
     slots: BTreeMap<String, Slot>,
+    /// Which release to use when a core comes in several, such as `SunSparcStation20_55mhz`.
+    rbf: Option<String>,
     default_nvram: Option<String>,
     /// NVRAM file sizes the core takes, the best first.
     #[serde(default)]
@@ -53,6 +60,9 @@ struct PackageSrc {
     #[serde(default)]
     groups: Vec<String>,
     resize: Option<ResizeSrc>,
+    /// Settings to start with: core folder, then option and value as the core's menu shows them.
+    #[serde(default)]
+    options: BTreeMap<String, BTreeMap<String, String>>,
     /// archive.org item.
     item: String,
     files: Vec<FileSrc>,
@@ -95,13 +105,18 @@ fn main() -> Result<()> {
     ensure!(root.join("groups.yaml").is_file(), "{} isn't a DiskDB database folder", root.display());
     match std::env::args().nth(1).as_deref() {
         Some("cores") => cores(&root),
+        Some("slots") => {
+            let cores: Vec<WikiCore> = serde_json::from_str(&std::fs::read_to_string(root.join("cores.json"))?)?;
+            let overlays: Vec<Overlay> = yaml_files(&root.join("overlays"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
+            slots::refresh(&root, &cores, &overlays.into_iter().filter_map(|o| Some((o.folder, o.rbf?))).collect())
+        }
         Some("db") => db(&root),
-        _ => bail!("Usage: diskfetch-build cores|db [FOLDER]"),
+        _ => bail!("Usage: diskfetch-build cores|slots|db [FOLDER]"),
     }
 }
 
 /// Servers have bad moments; a scheduled build shouldn't fail because of one.
-fn patiently<T>(mut get: impl FnMut() -> Result<T>) -> Result<T> {
+pub fn patiently<T>(mut get: impl FnMut() -> Result<T>) -> Result<T> {
     for wait in [2, 5, 15] {
         match get() {
             Ok(t) => return Ok(t),
@@ -318,8 +333,69 @@ fn build_package(agent: &ureq::Agent, src: &PackageSrc, items: &HashMap<String, 
             Some(r) => Some(Resize { partition: r.partition, sizes: r.sizes.iter().map(|s| resize::parse(s)).collect::<Result<_>>()? }),
             None => None,
         },
+        mgl: BTreeMap::new(),
         downloads,
     })
+}
+
+/// A launcher for each core a hard disk suits. DiskFetch saves what it loads; this says which core
+/// to start, under which name, and the settings to begin with.
+fn launchers(src: &PackageSrc, menus: &slots::Slots) -> Result<BTreeMap<String, String>> {
+    for (folder, wanted) in &src.options {
+        ensure!(src.cores.contains(folder), "{}: `options` for {folder}, which it isn't for", src.id);
+        let menu = menus.get(folder).with_context(|| format!("{}: nothing known about {folder}", src.id))?;
+        for (name, value) in wanted {
+            let matches: Vec<_> = menu.options.iter().filter(|o| &o.name == name).collect();
+            ensure!(matches.len() == 1, "{}: {folder} has {} options called {name}", src.id, matches.len());
+            ensure!(matches[0].values.contains(value), "{}: {folder}'s {name} can be {}, not {value}", src.id, matches[0].values.join(", "));
+        }
+    }
+    if !src.files.iter().any(|f| f.slot.as_deref() == Some("disk0") || f.extract.iter().any(|m| m.slot == "disk0")) {
+        return Ok(BTreeMap::new());
+    }
+    src.cores
+        .iter()
+        .map(|folder| {
+            let menu = menus.get(folder).with_context(|| format!("{}: nothing known about {folder}", src.id))?;
+            let setname = if src.cores.len() == 1 { src.id.clone() } else { format!("{}-{}", src.id, folder.to_lowercase()) };
+            // Leaves DiskFetch room to number copies.
+            ensure!(setname.len() <= 28, "{}: {setname} is too long for a launcher; use an id of up to {} letters", src.id, src.id.len() + 28 - setname.len());
+            let options: String = src
+                .options
+                .get(folder)
+                .into_iter()
+                .flatten()
+                .map(|(n, v)| format!("\t<option name=\"{}\" value=\"{}\" default=\"1\"/>\n", xml(n), xml(v)))
+                .collect();
+            let mgl = format!(
+                "<mistergamedescription>\n\t<rbf>_Computer/{}</rbf>\n\t<setname same_dir=\"1\">{}</setname>\n{options}</mistergamedescription>\n",
+                xml(&menu.rbf),
+                xml(&setname)
+            );
+            Ok((folder.clone(), mgl))
+        })
+        .collect()
+}
+
+fn xml(t: &str) -> String {
+    t.replace('&', "&amp;").replace('<', "&lt;").replace('"', "&quot;")
+}
+
+/// The launchers as files too, to look at or use without DiskFetch's list.
+fn write_launchers(root: &Path, db: &Db) -> Result<usize> {
+    let dir = root.join("mgl");
+    if dir.is_dir() {
+        std::fs::remove_dir_all(&dir)?;
+    }
+    let mut n = 0;
+    for p in &db.packages {
+        for (folder, mgl) in &p.mgl {
+            std::fs::create_dir_all(dir.join(folder))?;
+            std::fs::write(dir.join(folder).join(format!("{}.mgl", p.id)), mgl)?;
+            n += 1;
+        }
+    }
+    Ok(n)
 }
 
 struct NvramRule {
@@ -370,8 +446,7 @@ fn check(db: &Db, nvram: &HashMap<String, NvramRule>) -> Result<()> {
             let core = db.core(c).filter(|k| &k.folder == c).with_context(|| format!("{}: no core {c}", p.id))?;
             for f in p.files() {
                 let slot = core.slots.get(&f.slot).with_context(|| format!("{}: {c} has no {} slot", p.id, f.slot))?;
-                let ext = f.name.rsplit('.').next().unwrap_or("").to_lowercase();
-                ensure!(slot.ext.contains(&ext), "{}: {c} can't open .{ext} in {}", p.id, f.slot);
+                ensure!(slot.fit(&f.name).is_some(), "{}: {c} can't open {} in {} (it takes {})", p.id, f.name, f.slot, slot.ext.join(", "));
             }
             if let Some(rule) = nvram.get(c) {
                 check_nvram(p, core, rule, &mut warnings)?;
@@ -395,9 +470,20 @@ fn db(root: &Path) -> Result<()> {
     }
 
     let wiki: Vec<WikiCore> = serde_json::from_str(&std::fs::read_to_string(root.join("cores.json"))?)?;
+    let menus = slots::load(root)?;
     let mut cores: Vec<Core> = wiki
         .into_iter()
-        .map(|c| Core { folder: c.folder, name: c.name, repo: c.repo, core_name: None, slots: BTreeMap::new(), default_nvram: None })
+        .map(|c| {
+            let m = menus.get(&c.folder);
+            Core {
+                core_name: m.map(|m| m.core_name.clone()),
+                slots: m.map(|m| m.slots.clone()).unwrap_or_default(),
+                folder: c.folder,
+                name: c.name,
+                repo: c.repo,
+                default_nvram: None,
+            }
+        })
         .collect();
     let mut nvram = HashMap::new();
     for p in yaml_files(&root.join("overlays"))? {
@@ -406,10 +492,10 @@ fn db(root: &Path) -> Result<()> {
             .iter_mut()
             .find(|c| c.folder == o.folder)
             .with_context(|| format!("{}: the wiki has no folder {}", p.display(), o.folder))?;
-        core.core_name = Some(o.core_name);
         nvram.insert(o.folder, NvramRule { sizes: o.nvram_sizes, needed: o.needs_nvram });
-        core.slots = o.slots;
-        if let Some(url) = o.default_nvram {
+        core.slots.extend(o.slots);
+        // Released cores can lack a slot their newest source has.
+        if let Some(url) = o.default_nvram.filter(|_| core.slots.contains_key("nvram")) {
             let data = patiently(|| {
                 let r = agent.get(&url).call()?;
                 ensure!(r.status().as_u16() == 200, "{url}: {}", r.status());
@@ -427,7 +513,7 @@ fn db(root: &Path) -> Result<()> {
     let groups: Groups = load(&root.join("groups.yaml"))?;
     for (g, members) in &groups {
         for m in members {
-            ensure!(cores.iter().any(|c| &c.folder == m && !c.slots.is_empty()), "Group {g}: {m} has no file in overlays");
+            ensure!(cores.iter().any(|c| &c.folder == m && !c.slots.is_empty()), "Group {g}: nothing is known about {m}'s slots; run `diskfetch-build slots`");
         }
     }
     let mut sources: Vec<PackageSrc> = yaml_files(&root.join("packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
@@ -447,7 +533,9 @@ fn db(root: &Path) -> Result<()> {
         for _ in 0..4 {
             s.spawn(|| loop {
                 let Some((i, src)) = queue.lock().unwrap().next() else { break };
-                let r = build_package(&agent, src, &items, &known).with_context(|| src.id.clone());
+                let r = build_package(&agent, src, &items, &known)
+                    .and_then(|p| Ok(Package { mgl: launchers(src, &menus)?, ..p }))
+                    .with_context(|| src.id.clone());
                 done.lock().unwrap().push((i, r));
             });
         }
@@ -461,7 +549,8 @@ fn db(root: &Path) -> Result<()> {
     let text = serde_json::to_string_pretty(&db)? + "\n";
     Db::parse(&text)?;
     std::fs::write(&out, text)?;
-    println!("{} cores, {} packages", db.cores.len(), db.packages.len());
+    let launchers = write_launchers(root, &db)?;
+    println!("{} cores, {} packages, {launchers} launchers", db.cores.len(), db.packages.len());
     Ok(())
 }
 

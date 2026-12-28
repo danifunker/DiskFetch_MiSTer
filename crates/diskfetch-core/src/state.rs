@@ -22,6 +22,17 @@ pub struct Install {
     /// The disk size chosen, if not the published one.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub size: Option<u64>,
+    /// Its entry in the MiSTer menu.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub launcher: Option<Launcher>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Launcher {
+    /// What Main calls this setup, and names its settings after.
+    pub setname: String,
+    /// The MGL file, from the SD card's root.
+    pub file: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -34,6 +45,10 @@ impl Install {
     /// The name shown to the user: the main image's filename.
     pub fn title(&self) -> &str {
         self.files.first().map(|f| f.name.as_str()).unwrap_or("?")
+    }
+    /// Whether these are the same files, whatever else is recorded about them.
+    pub fn same(&self, other: &Install) -> bool {
+        self.dir == other.dir && self.title() == other.title()
     }
     pub fn present(&self) -> bool {
         self.files.first().is_some_and(|f| self.dir.join(&f.name).is_file())
@@ -59,13 +74,16 @@ impl State {
     }
 
     /// Replaces the record of the same files, or adds a new one.
-    pub fn record(&mut self, new: Install) {
+    pub fn record(&mut self, mut new: Install) {
+        // A reset disk keeps its place in the menu.
+        let old = self.installs.iter().find(|i| i.same(&new)).and_then(|i| i.launcher.clone());
+        new.launcher = new.launcher.or(old);
         self.forget(&new);
         self.installs.push(new);
     }
 
     pub fn forget(&mut self, old: &Install) {
-        self.installs.retain(|i| !(i.dir == old.dir && i.title() == old.title()));
+        self.installs.retain(|i| !i.same(old));
     }
 }
 

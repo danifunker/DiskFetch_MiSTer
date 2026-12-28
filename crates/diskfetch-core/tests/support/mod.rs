@@ -178,6 +178,7 @@ pub fn world(drives: &[&str]) -> World {
         cores: cores.iter().map(|c| c.to_string()).collect(),
         source: None,
         resize: None,
+        mgl: BTreeMap::new(),
         downloads,
     };
     let db = Db {

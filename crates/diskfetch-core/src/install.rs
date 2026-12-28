@@ -120,11 +120,13 @@ impl Plan {
         let mut files: Vec<InstalledFile> = Vec::new();
         for f in downloads.iter().flat_map(|d| &d.files) {
             let ext = names::split(&f.name).1;
-            let mut out = f.name.clone();
+            // An added list can disagree with the core about a file; then the published name stays.
+            let mut out = core.slots.get(&f.slot).and_then(|s| s.fit(&f.name)).unwrap_or_else(|| f.name.clone());
+            let ext = if out == f.name { ext.to_string() } else { names::split(&out).1.to_string() };
             if name.is_some() || (default_nvram && f.slot == "nvram") {
-                out = names::join(stem, ext);
+                out = names::join(stem, &ext);
                 if files.iter().any(|o| o.name.eq_ignore_ascii_case(&out)) {
-                    out = names::join(&format!("{stem} ({})", f.slot), ext);
+                    out = names::join(&format!("{stem} ({})", f.slot), &ext);
                 }
             }
             names::validate(&out)?;
@@ -222,6 +224,7 @@ impl Plan {
             dir: self.dir.clone(),
             files: self.files.clone(),
             size: self.grow.map(|(_, s)| s),
+            launcher: None,
         };
         let mut state = State::load(storage)?;
         state.record(install.clone());
@@ -377,10 +380,15 @@ fn extract(zip: &Path, member: &str, size: u64, out: &Path, label: &str, progres
     Ok(())
 }
 
+/// The names a package's files get on this core when nobody chooses another.
+pub fn published_names(core: &Core, package: &Package) -> Vec<String> {
+    Plan::build(core, package, PathBuf::new(), None).map(|p| p.files.into_iter().map(|f| f.name).collect()).unwrap_or_default()
+}
+
 /// A free name such as `System 7.5 (2)` for another copy.
-pub fn suggest_name(package: &Package, dir: &Path) -> String {
-    let main = package.files().next().map(|f| f.name.as_str()).unwrap_or("Copy");
-    let (stem, ext) = names::split(main);
+pub fn suggest_name(core: &Core, package: &Package, dir: &Path) -> String {
+    let main = published_names(core, package).into_iter().next().unwrap_or("Copy".into());
+    let (stem, ext) = names::split(&main);
     (2..)
         .map(|n| format!("{stem} ({n})"))
         .find(|s| !names::exists(dir, &names::join(s, ext)))
@@ -390,13 +398,16 @@ pub fn suggest_name(package: &Package, dir: &Path) -> String {
 /// Accepts `name` or `name.ext` typed by the user, returning just the stem.
 pub fn typed_stem(package: &Package, typed: &str) -> String {
     let typed = typed.trim();
-    let ext = package.files().next().map(|f| names::split(&f.name).1).unwrap_or("");
+    let main = package.files().next().map(|f| f.name.as_str()).unwrap_or("");
     let (stem, e) = names::split(typed);
-    if !ext.is_empty() && e.eq_ignore_ascii_case(ext) { stem.to_string() } else { typed.to_string() }
+    if !e.is_empty() && e.eq_ignore_ascii_case(names::split(main).1) { stem.to_string() } else { typed.to_string() }
 }
 
 pub fn remove(storage: &Storage, core: &Core, install: &Install) -> Result<()> {
     crate::mount::unmount(storage, core, install)?;
+    if let Some(l) = &install.launcher {
+        crate::launch::remove(storage, l)?;
+    }
     for f in &install.files {
         match std::fs::remove_file(install.dir.join(&f.name)) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(e.into()),

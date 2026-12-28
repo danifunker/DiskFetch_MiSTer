@@ -6,7 +6,7 @@ use diskfetch_core::install::{self, Plan, Space};
 use diskfetch_core::progress::{human, Progress, RateMeter};
 use diskfetch_core::state::{Install, State};
 use diskfetch_core::storage::{free_space, Storage};
-use diskfetch_core::{mount, names, resize, speed, Cancelled};
+use diskfetch_core::{launch, mount, names, resize, speed, Cancelled};
 use ratatui::crossterm::event::KeyCode;
 use std::sync::{mpsc, Arc};
 use std::time::Instant;
@@ -76,7 +76,9 @@ pub struct App {
 
 impl App {
     pub fn new(db: Db, storage: Storage, agent: Agent, note: Option<String>) -> Result<App> {
+        let trouble = launch::sync(&storage, &db);
         let state = State::load(&storage)?;
+        let note = note.into_iter().chain(trouble).reduce(|a, b| format!("{a}. {b}"));
         Ok(App { db, storage, state, note, show_all: false, stack: vec![Screen::Cores { sel: 0 }], job: None, quit: false, agent })
     }
 
@@ -133,6 +135,7 @@ impl App {
         self.back_to_package();
         self.reload();
         match result {
+            Ok(install) if self.offer_launcher(&install) => {}
             Ok(install) => self.push(Screen::Confirm {
                 title: "Installed".into(),
                 lines: vec![install.title().into(), String::new(), "Load it the next time the core starts?".into()],
@@ -145,6 +148,31 @@ impl App {
                 self.message("Stopped", vec!["Start it again to continue where it stopped.".into()])
             }
             Err(e) => self.error(e),
+        }
+    }
+
+    /// Adds the disk to the MiSTer menu and says where. False if it has no launcher.
+    fn offer_launcher(&mut self, install: &Install) -> bool {
+        let made = launch::add(&self.storage, self.core(&install.core), self.package(&install.package), install);
+        self.reload();
+        match made {
+            Ok(None) => false,
+            Ok(Some(l)) => {
+                let lines = vec![
+                    install.title().into(),
+                    String::new(),
+                    "Start it from the MiSTer menu:".into(),
+                    launch::menu_path(&l),
+                ];
+                self.message("Installed", lines);
+                true
+            }
+            Err(e) => {
+                let mut lines = vec!["The disk is installed, but couldn't be added to the MiSTer menu:".to_string()];
+                lines.extend(e.chain().map(|c| c.to_string()));
+                self.message("Installed", lines);
+                true
+            }
         }
     }
 
@@ -316,11 +344,12 @@ impl App {
 
     fn drive_chosen(&mut self, req: Request) {
         let dir = self.storage.target(req.drive, self.core(&req.core).core_name());
+        let core = self.core(&req.core);
         let package = self.package(&req.package);
-        let taken = package.files().any(|f| names::exists(&dir, &f.name));
+        let taken = install::published_names(core, package).iter().any(|n| names::exists(&dir, n));
         if req.copy || taken {
             let error = (!req.copy).then(|| "A file with that name is already there. It won't be replaced.".to_string());
-            let text = install::suggest_name(package, &dir);
+            let text = install::suggest_name(core, package, &dir);
             // Start on Done: with a real keyboard you can just type and press Enter.
             let kb = Keyboard { text, row: KEYS.len(), col: 3, shift: false, error };
             self.push(Screen::Name { req, kb });

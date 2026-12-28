@@ -15,11 +15,21 @@ pub struct Mounted {
     pub manual: Vec<String>,
 }
 
-fn record_path(storage: &Storage, core: &Core, index: u8) -> PathBuf {
-    storage.fat().join("config").join(format!("{}.s{index}", core.core_name()))
+fn record_path(storage: &Storage, name: &str, index: u8) -> PathBuf {
+    storage.fat().join("config").join(format!("{name}.s{index}"))
 }
 
+/// For the core as it starts from the menu.
 pub fn mount(storage: &Storage, core: &Core, install: &Install) -> Result<Mounted> {
+    let out = mount_as(storage, core, install, core.core_name())?;
+    if !install.files.iter().any(|f| f.slot == "nvram") {
+        forget_nvram(storage, core, install)?;
+    }
+    Ok(out)
+}
+
+/// For a setup with a name of its own.
+pub fn mount_as(storage: &Storage, core: &Core, install: &Install, name: &str) -> Result<Mounted> {
     // Main can be told to run from USB; its config and relative paths then live there instead.
     let device = std::fs::read(storage.fat().join("config/device.bin")).unwrap_or_default();
     if device.iter().any(|b| *b != 0) {
@@ -39,11 +49,8 @@ pub fn mount(storage: &Storage, core: &Core, install: &Install) -> Result<Mounte
         }
         let mut data = path.into_bytes();
         data.resize(RECORD, 0);
-        write_atomic(&record_path(storage, core, slot.index), &data)?;
+        write_atomic(&record_path(storage, name, slot.index), &data)?;
         out.mounted.push(what);
-    }
-    if !install.files.iter().any(|f| f.slot == "nvram") {
-        forget_nvram(storage, core, install)?;
     }
     Ok(out)
 }
@@ -56,7 +63,7 @@ fn forget_nvram(storage: &Storage, core: &Core, install: &Install) -> Result<()>
     for (dir, f) in others.flat_map(|i| i.files.iter().map(move |f| (&i.dir, f))).filter(|(_, f)| f.slot == "nvram") {
         let theirs = storage.main_path(&dir.join(&f.name));
         if theirs.is_some() && current(storage, core, "nvram") == theirs {
-            std::fs::remove_file(record_path(storage, core, core.slots["nvram"].index))?;
+            std::fs::remove_file(record_path(storage, core.core_name(), core.slots["nvram"].index))?;
         }
     }
     Ok(())
@@ -64,7 +71,7 @@ fn forget_nvram(storage: &Storage, core: &Core, install: &Install) -> Result<()>
 
 /// The path a slot will load at start, as Main wrote it.
 pub fn current(storage: &Storage, core: &Core, slot: &str) -> Option<String> {
-    let data = std::fs::read(record_path(storage, core, core.slots.get(slot)?.index)).ok()?;
+    let data = std::fs::read(record_path(storage, core.core_name(), core.slots.get(slot)?.index)).ok()?;
     let end = data.iter().position(|b| *b == 0).unwrap_or(data.len());
     let s = String::from_utf8_lossy(&data[..end]).into_owned();
     (!s.is_empty()).then_some(s)
@@ -76,7 +83,7 @@ pub fn unmount(storage: &Storage, core: &Core, install: &Install) -> Result<()> 
         let Some(slot) = core.slots.get(&f.slot) else { continue };
         let ours = storage.main_path(&install.dir.join(&f.name));
         if ours.is_some() && current(storage, core, &f.slot) == ours {
-            std::fs::remove_file(record_path(storage, core, slot.index))?;
+            std::fs::remove_file(record_path(storage, core.core_name(), slot.index))?;
         }
     }
     Ok(())

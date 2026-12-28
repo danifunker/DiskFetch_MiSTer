@@ -167,3 +167,17 @@ fn a_dead_server_gives_a_message_not_a_crash() {
     press(&mut a, &[Enter]);
     sees(&a, "[ Download ]");
 }
+
+#[test]
+fn an_installed_disk_says_where_it_is_in_the_mister_menu() {
+    let mut w = world(&["fat"]);
+    w.db.packages[0].mgl.insert("Alpha".into(), "<m><setname same_dir=\"1\">os</setname></m>".into());
+    let mut a = app(&w);
+    press(&mut a, &[Enter, Enter, Enter, Enter]);
+    finish(&mut a);
+    sees(&a, "Start it from the MiSTer menu:");
+    sees(&a, "DiskFetch > Alpha computer > Title of os");
+    press(&mut a, &[Enter]);
+    sees(&a, "disk.img");
+    assert!(w.path("media/fat/_DiskFetch/_Alpha computer/Title of os.mgl").exists());
+}

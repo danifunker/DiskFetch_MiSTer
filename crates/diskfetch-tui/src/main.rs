@@ -155,6 +155,9 @@ fn install(
         job.join().expect("install thread")
     })?;
     println!("Installed {} in {}", done.title(), done.dir.display());
+    if let Some(l) = diskfetch_core::launch::add(storage, core, package, &done)? {
+        println!("In the MiSTer menu: {}", diskfetch_core::launch::menu_path(&l));
+    }
     if opts.contains_key("--mount") {
         let m = mount::mount(storage, core, &done)?;
         m.mounted.iter().for_each(|x| println!("Will load: {x}"));

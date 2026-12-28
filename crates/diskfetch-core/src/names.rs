@@ -20,6 +20,13 @@ pub fn validate(name: &str) -> Result<()> {
     Ok(())
 }
 
+/// A name for a file or folder made from a title: `Macintosh SE/30` becomes `Macintosh SE-30`.
+pub fn clean(title: &str) -> String {
+    let t: String = title.chars().map(|c| if c.is_control() || r#"<>:"/\|?*"#.contains(c) { '-' } else { c }).take(80).collect();
+    let t = t.trim_matches(['.', ' ']);
+    if t.is_empty() { "Disk".into() } else { t.to_string() }
+}
+
 pub fn split(name: &str) -> (&str, &str) {
     match name.rfind('.') {
         Some(i) if i > 0 => (&name[..i], &name[i + 1..]),

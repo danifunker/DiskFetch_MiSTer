@@ -2,6 +2,7 @@
 pub mod db;
 pub mod http;
 pub mod install;
+pub mod launch;
 pub mod memory;
 pub mod mount;
 pub mod names;
