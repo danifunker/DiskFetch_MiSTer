@@ -471,8 +471,15 @@ fn db(root: &Path) -> Result<()> {
 
     let wiki: Vec<WikiCore> = serde_json::from_str(&std::fs::read_to_string(root.join("cores.json"))?)?;
     let menus = slots::load(root)?;
+    // The wiki can name a core before MiSTer ships it; it appears here once it's official.
+    let official = |f: &str| menus.get(f).is_some_and(|m| m.official);
+    let waiting: Vec<String> = wiki.iter().filter(|c| !official(&c.folder)).map(|c| c.folder.clone()).collect();
+    if !waiting.is_empty() {
+        eprintln!("Note: not in MiSTer's distribution, so left out: {}", waiting.join(", "));
+    }
     let mut cores: Vec<Core> = wiki
         .into_iter()
+        .filter(|c| official(&c.folder))
         .map(|c| {
             let m = menus.get(&c.folder);
             Core {
@@ -488,6 +495,9 @@ fn db(root: &Path) -> Result<()> {
     let mut nvram = HashMap::new();
     for p in yaml_files(&root.join("overlays"))? {
         let o: Overlay = load(&p)?;
+        if waiting.contains(&o.folder) {
+            continue;
+        }
         let core = cores
             .iter_mut()
             .find(|c| c.folder == o.folder)
@@ -510,7 +520,8 @@ fn db(root: &Path) -> Result<()> {
         }
     }
 
-    let groups: Groups = load(&root.join("groups.yaml"))?;
+    let mut groups: Groups = load(&root.join("groups.yaml"))?;
+    groups.values_mut().for_each(|g| g.retain(|m| !waiting.contains(m)));
     for (g, members) in &groups {
         for m in members {
             ensure!(cores.iter().any(|c| &c.folder == m && !c.slots.is_empty()), "Group {g}: nothing is known about {m}'s slots; run `diskfetch-build slots`");
@@ -519,7 +530,11 @@ fn db(root: &Path) -> Result<()> {
     let mut sources: Vec<PackageSrc> = yaml_files(&root.join("packages"))?.iter().map(|p| load(p)).collect::<Result<_>>()?;
     for s in &mut sources {
         s.cores = resolve_cores(s, &groups)?;
+        s.cores.retain(|c| !waiting.contains(c));
+        s.options.retain(|c, _| !waiting.contains(c));
     }
+    // A disk for nothing but waiting cores waits with them.
+    sources.retain(|s| !s.cores.is_empty());
     let mut items = HashMap::new();
     for s in &sources {
         if !items.contains_key(&s.item) {

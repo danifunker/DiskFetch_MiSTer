@@ -15,7 +15,7 @@ use std::sync::Mutex;
 
 pub type Slots = BTreeMap<String, CoreMenu>;
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct CoreMenu {
     pub release: String,
     pub commit: String,
@@ -27,6 +27,9 @@ pub struct CoreMenu {
     pub options: Vec<MenuOption>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub unclear: Vec<String>,
+    /// Whether MiSTer's distribution has it. Only those are offered.
+    #[serde(default)]
+    pub official: bool,
 }
 
 pub fn load(root: &Path) -> Result<Slots> {
@@ -103,6 +106,12 @@ pub fn refresh(root: &Path, cores: &[WikiCore], preferred: &HashMap<String, Stri
     });
     let mut out = out.into_inner().unwrap();
     out.retain(|f, _| cores.iter().any(|c| &c.folder == f));
+    for (f, m) in &mut out {
+        m.official = is_official(&m.rbf, &released);
+        if old.get(f).is_some_and(|o| o.official != m.official) {
+            println!("{f}: {} MiSTer's distribution", if m.official { "now in" } else { "no longer in" });
+        }
+    }
     for (f, new) in &out {
         if let Some(o) = old.get(f).filter(|o| o.slots != new.slots) {
             println!("{f}: slots changed between {} and {}", o.release, new.release);
@@ -111,6 +120,10 @@ pub fn refresh(root: &Path, cores: &[WikiCore], preferred: &HashMap<String, Stri
     std::fs::write(root.join("slots.json"), serde_json::to_string_pretty(&out)? + "\n")?;
     println!("{} of {} cores known, {} read just now", out.len(), cores.len(), todo.len());
     Ok(())
+}
+
+fn is_official(rbf: &str, released: &[String]) -> bool {
+    released.iter().filter_map(|r| split_release(r)).any(|(r, _)| r.eq_ignore_ascii_case(rbf))
 }
 
 fn read_core(hub: &GitHub, core: &WikiCore, released: &[String], preferred: Option<&String>) -> Result<CoreMenu> {
@@ -124,9 +137,22 @@ fn read_core(hub: &GitHub, core: &WikiCore, released: &[String], preferred: Opti
             }
         }
     }
+    // What people get is the distribution's release, even if the repository already has a newer one.
+    for name in released {
+        if let Some((rbf, date)) = split_release(name) {
+            if let Some(e) = newest.get_mut(rbf) {
+                *e = (date.to_string(), name.clone());
+            }
+        }
+    }
     ensure!(!newest.is_empty(), "no releases found");
     let mut found = Vec::new();
     let mut sources: HashMap<(String, String), String> = HashMap::new();
+    // Still worth listing without a menu we can read; it just can't have disks.
+    let unread = newest
+        .iter()
+        .min_by_key(|(rbf, (_, r))| (!released.contains(r), !rbf.eq_ignore_ascii_case(&core.folder)))
+        .map(|(rbf, (_, r))| (rbf.clone(), r.clone()));
     for (rbf, (_, release)) in newest {
         let commits = hub.get(&format!("{repo}/commits?path=releases/{}&per_page=1", release.replace(' ', "%20")))?;
         let commit = commits.as_ref().and_then(|c| c[0]["sha"].as_str()).context("the release has no commit")?.to_string();
@@ -171,6 +197,7 @@ fn read_core(hub: &GitHub, core: &WikiCore, released: &[String], preferred: Opti
                 slots: m.slots,
                 options: m.options,
                 unclear: m.unclear,
+                official: false,
             });
         }
     }
@@ -178,15 +205,22 @@ fn read_core(hub: &GitHub, core: &WikiCore, released: &[String], preferred: Opti
     found.sort_by_key(|m| {
         (preferred != Some(&m.rbf), !ours(m), !released.contains(&m.release), !m.rbf.eq_ignore_ascii_case(&m.core_name), m.rbf.len(), m.rbf.clone())
     });
-    found.into_iter().next().context("no menu definition found in its source")
+    if let Some(m) = found.into_iter().next() {
+        return Ok(m);
+    }
+    let (rbf, release) = unread.context("no releases found")?;
+    eprintln!("Note: {}: no menu definition found in its source", core.folder);
+    Ok(CoreMenu { rbf, release, core_name: core.folder.clone(), ..CoreMenu::default() })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::split_release;
+    use super::{is_official, split_release};
     #[test]
     fn release_names() {
         assert_eq!(split_release("SunSparcStation20_55mhz_20261114.rbf"), Some(("SunSparcStation20_55mhz", "20261114")));
         assert_eq!(split_release("menu.rbf"), None);
+        let released = ["MacPPC7300OC_20261220.rbf".to_string()];
+        assert!(is_official("MacPPC7300OC", &released) && !is_official("MacPPC7300", &released));
     }
 }
